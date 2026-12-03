@@ -1,0 +1,3 @@
+# Test documents are byte-exact: never convert their line endings.
+*.pdf binary
+*.docx binary

@@ -1,0 +1,52 @@
+{
+  "name": "ai-native-evaluator",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "^24.22.1 || >=26.12.1"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "dev:test": "node scripts/dev-test.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@sentry/nextjs": "^11.23.0",
+    "@supabase/supabase-js": "^2.103.0",
+    "@upstash/ratelimit": "^2.0.8",
+    "@upstash/redis": "^1.37.0",
+    "@vercel/blob": "^2.3.3",
+    "isomorphic-dompurify": "^3.8.0",
+    "marked": "^18.4.0",
+    "next": "16.5.0",
+    "officeparser": "^8.9.0",
+    "openai": "^7.69.0",
+    "pdfjs-dist": "^6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "16.5.0",
+    "tailwindcss": "^4",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "zod": "$zod"
+  }
+}

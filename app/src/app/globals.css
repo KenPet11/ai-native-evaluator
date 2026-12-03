@@ -1,0 +1,357 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+/* Step transition animation */
+.step-enter {
+  opacity: 0;
+  transform: translateX(16px);
+}
+.step-active {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 250ms ease-out, transform 250ms ease-out;
+}
+
+/* Custom scrollbar */
+.guidance-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.guidance-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.guidance-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 2px;
+}
+
+/* Textarea minimum height */
+textarea {
+  min-height: 140px;
+}
+
+/* ============================================
+   REPORT STYLES — Explicit, no plugin needed
+   ============================================ */
+
+.report-content {
+  font-size: 16px;
+  line-height: 1.75;
+  color: #334155;
+}
+
+.report-content h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-top: 48px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e2e8f0;
+  letter-spacing: -0.025em;
+}
+
+.report-content h1:first-child {
+  margin-top: 0;
+}
+
+.report-content h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 40px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  letter-spacing: -0.02em;
+}
+
+.report-content h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 32px;
+  margin-bottom: 8px;
+}
+
+.report-content h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 24px;
+  margin-bottom: 6px;
+}
+
+.report-content p {
+  margin-bottom: 16px;
+}
+
+.report-content strong {
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.report-content em {
+  font-style: italic;
+}
+
+/* Tables — the scorecard */
+.report-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.report-content thead {
+  background: linear-gradient(135deg, #1e40af, #4338ca);
+  color: white;
+}
+
+.report-content th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.report-content td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.report-content tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.report-content tbody tr:hover {
+  background: #eff6ff;
+}
+
+/* Lists */
+.report-content ul {
+  margin: 16px 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.report-content ul li {
+  margin-bottom: 10px;
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.65;
+}
+
+.report-content ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3b82f6;
+}
+
+.report-content ul ul {
+  margin: 8px 0;
+}
+
+.report-content ul ul li::before {
+  width: 5px;
+  height: 5px;
+  background: #93c5fd;
+}
+
+.report-content ol {
+  margin: 16px 0;
+  padding-left: 24px;
+}
+
+.report-content ol li {
+  margin-bottom: 10px;
+  line-height: 1.65;
+}
+
+/* Blockquotes — recommendation blocks */
+.report-content blockquote {
+  margin: 24px 0;
+  padding: 24px 28px;
+  background: linear-gradient(135deg, #f8fafc, #eff6ff);
+  border-left: 4px solid #3b82f6;
+  border-radius: 0 12px 12px 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.report-content blockquote p {
+  margin-bottom: 10px;
+}
+
+.report-content blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Dimension term badges — colored inline tags */
+.report-content .dim-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.02em;
+}
+
+/* Auto-highlight dimension names in recommendations */
+.report-content blockquote strong:first-child {
+  color: #1e40af;
+}
+
+/* Horizontal rules — section dividers */
+.report-content hr {
+  margin: 40px 0;
+  border: none;
+  height: 1px;
+  background: linear-gradient(to right, transparent, #cbd5e1, transparent);
+}
+
+/* Code/monospace */
+.report-content code {
+  font-size: 14px;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Links */
+.report-content a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* "Worth investigating" callouts — visual emphasis */
+.report-content p strong:first-child {
+  /* Bold labels at start of paragraphs get slightly emphasized */
+}
+
+/* Subsection stage/confidence lines */
+.report-content h3 + p > strong:first-child {
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+/* Stakeholder impact labels in Section 4.4 */
+.report-content ul li > strong:first-child {
+  color: #1e40af;
+}
+
+/* Better visual separation between dimension deep dives */
+.report-content h3 {
+  padding-top: 8px;
+}
+
+/* Nested blockquote paragraphs — tighter spacing for recommendation cards */
+.report-content blockquote p + p {
+  margin-top: -2px;
+}
+
+/* Mobile responsive overrides */
+@media (max-width: 480px) {
+  .report-content {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .report-content h1 {
+    font-size: 22px;
+    margin-top: 32px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
+  .report-content h2 {
+    font-size: 18px;
+    margin-top: 28px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+  }
+
+  .report-content h3 {
+    font-size: 16px;
+    margin-top: 24px;
+  }
+
+  .report-content th {
+    padding: 8px 10px;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+
+  .report-content td {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .report-content blockquote {
+    padding: 16px 16px;
+    margin: 16px 0;
+  }
+
+  .report-content hr {
+    margin: 28px 0;
+  }
+
+  .report-content ul li {
+    padding-left: 16px;
+  }
+
+  .report-content ol {
+    padding-left: 20px;
+  }
+}
+
+/* Ensure tables can scroll horizontally on narrow screens */
+@media (max-width: 640px) {
+  .report-content table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+  }
+
+  .report-content h1,
+  .report-content h2 {
+    page-break-after: avoid;
+  }
+
+  .report-content table {
+    page-break-inside: avoid;
+  }
+
+  .report-content blockquote {
+    page-break-inside: avoid;
+  }
+}

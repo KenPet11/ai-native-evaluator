@@ -1,0 +1,20 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Supabase CLI temp files
+app/supabase/.temp/
+
+# Node
+node_modules/
+.next/
+.env
+.env.local
+.env*.local
+
+# Supabase backups (see app/scripts/backup-supabase.mjs)
+# Anonymous structured data, but it's a database dump — it does not belong in git.
+backups/
+
+# Local Claude Code settings (machine paths, personal allow-lists)
+.claude/settings.local.json
