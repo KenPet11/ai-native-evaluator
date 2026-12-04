@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const services = vi.hoisted(() => ({
   ping: vi.fn(),
-  dbResult: { error: null as null | { message: string } },
+  dbResult: { error: null as null | { message: string }, count: 20 as number | null },
   dbHangs: false,
 }));
 
@@ -20,7 +20,7 @@ vi.mock("@supabase/supabase-js", () => ({
     from: () => {
       const query = {
         select: () => query,
-        limit: () => query,
+        not: () => query,
         abortSignal: () => (services.dbHangs ? new Promise(() => {}) : Promise.resolve(services.dbResult)),
       };
       return query;
@@ -50,7 +50,7 @@ beforeEach(() => {
   for (const [k, v] of Object.entries(KEYS)) vi.stubEnv(k, v);
   vi.stubEnv("NODE_ENV", "test");
   services.ping.mockReset();
-  services.dbResult = { error: null };
+  services.dbResult = { error: null, count: 20 };
   services.dbHangs = false;
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
@@ -68,6 +68,7 @@ describe("GET /api/health", () => {
     expect(status).toBe(200);
     expect(body.status).toBe("ok");
     expect(body.services).toEqual({ database: "reachable", rate_limit_store: "reachable" });
+    expect(body.knowledge_chapters).toBe(20);
     expect(body.unreachable).toEqual([]);
   });
 
@@ -82,7 +83,7 @@ describe("GET /api/health", () => {
 
   it("is degraded when the database returns an error", async () => {
     services.ping.mockResolvedValue("PONG");
-    services.dbResult = { error: { message: "relation missing" } };
+    services.dbResult = { error: { message: "relation missing" }, count: null };
     const { body } = await health();
     expect(body.status).toBe("degraded");
     expect(body.services.database).toBe("unreachable");

@@ -42,7 +42,7 @@ export async function GET() {
     const maintenance = getMaintenanceStatus();
 
     const missing = REQUIRED_INTEGRATIONS.filter((k) => !integrations[k]);
-    const services = await checkServices();
+    const { states: services, knowledgeChapters } = await checkServices();
     const unreachable = Object.entries(services)
       .filter(([, state]) => state === "unreachable")
       .map(([name]) => name);
@@ -60,6 +60,8 @@ export async function GET() {
         integrations,
         services,
         unreachable,
+        // The Companion's chapters in the knowledge base: 0 until npm run kb:load.
+        knowledge_chapters: knowledgeChapters,
         // Which limiter this server instance is using: "memory" when Upstash
         // is not configured or failed in the last minute.
         rate_limit: getRateLimitBackendStatus(),

@@ -18,10 +18,16 @@ export interface ServiceStates {
   rate_limit_store: ServiceState;
 }
 
+export interface ServiceReport {
+  states: ServiceStates;
+  /** Companion chapters in the knowledge base (npm run kb:load), or null when the database did not answer. */
+  knowledgeChapters: number | null;
+}
+
 export const PROBE_TIMEOUT_MS = 2000;
 const CACHE_MS = 30_000;
 
-let cached: { at: number; value: ServiceStates } | null = null;
+let cached: { at: number; value: ServiceReport } | null = null;
 
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -35,22 +41,23 @@ async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
   }
 }
 
-async function probeDatabase(): Promise<ServiceState> {
-  if (!isSupabaseConfigured()) return "not configured";
+/** Reaches the database by counting the Companion chapters it holds. */
+async function probeDatabase(): Promise<{ state: ServiceState; chapters: number | null }> {
+  if (!isSupabaseConfigured()) return { state: "not configured", chapters: null };
   try {
-    const { error } = await withTimeout(
+    const { error, count } = await withTimeout(
       Promise.resolve(
         getSupabase()
-          .from("events")
-          .select("id", { head: true })
-          .limit(1)
+          .from("knowledge_sources")
+          .select("id", { count: "exact", head: true })
+          .not("chapter", "is", null)
           .abortSignal(AbortSignal.timeout(PROBE_TIMEOUT_MS))
       ),
       PROBE_TIMEOUT_MS + 250
     );
-    return error ? "unreachable" : "reachable";
+    return error ? { state: "unreachable", chapters: null } : { state: "reachable", chapters: count ?? 0 };
   } catch {
-    return "unreachable";
+    return { state: "unreachable", chapters: null };
   }
 }
 
@@ -65,9 +72,12 @@ async function probeRateLimitStore(): Promise<ServiceState> {
   }
 }
 
-export async function checkServices(now = Date.now()): Promise<ServiceStates> {
+export async function checkServices(now = Date.now()): Promise<ServiceReport> {
   if (cached && now - cached.at < CACHE_MS) return cached.value;
   const [database, rate_limit_store] = await Promise.all([probeDatabase(), probeRateLimitStore()]);
-  cached = { at: now, value: { database, rate_limit_store } };
+  cached = {
+    at: now,
+    value: { states: { database: database.state, rate_limit_store }, knowledgeChapters: database.chapters },
+  };
   return cached.value;
 }

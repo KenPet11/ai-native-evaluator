@@ -11,33 +11,12 @@
 // recording switch can never point at a live database.
 
 import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { projectRef, readEnvFile } from "./lib/env-files.mjs";
 
 const appDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-function readEnvFile(file) {
-  const values = {};
-  if (!existsSync(file)) return null;
-  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (!match) continue;
-    let value = match[2];
-    if (/^(["']).*\1$/.test(value)) value = value.slice(1, -1);
-    values[match[1]] = value;
-  }
-  return values;
-}
-
-function projectRef(url) {
-  try {
-    return new URL(url).hostname.split(".")[0];
-  } catch {
-    return null;
-  }
-}
 
 function fail(message) {
   console.error(`dev:test: ${message}`);
