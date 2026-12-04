@@ -34,8 +34,8 @@ describe("the privacy page", () => {
     expect(keys).toContain("accessCode");
 
     // One instruction covers the shared prefix; every other key is named.
-    expect(privacy).toContain("ai-readiness-");
-    for (const key of keys.filter((k) => !k.startsWith("ai-readiness-"))) {
+    expect(privacy).toContain(assessmentData.STORAGE_PREFIX);
+    for (const key of keys.filter((k) => !k.startsWith(assessmentData.STORAGE_PREFIX))) {
       expect(privacy, `storage key "${key}"`).toContain(`>${key}</code>`);
     }
   });

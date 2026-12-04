@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Readiness Diagnostic",
-  description: "A structured assessment tool for evaluating organizational AI readiness across strategic, operational, talent, and governance dimensions.",
+  title: "AI native evaluator",
+  description: "Tests a venture against the six dimensions of AI strategy with yes/no tests, and writes a short report with next moves.",
 };
 
 export default function RootLayout({

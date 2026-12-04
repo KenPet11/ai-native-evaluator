@@ -34,7 +34,7 @@ export const config = {
 const MAINTENANCE_PATH = "/maintenance";
 
 /** Cookie that carries a validated bypass token. */
-const BYPASS_COOKIE = "nyw_maintenance_bypass";
+const BYPASS_COOKIE = "evaluator_maintenance_bypass";
 
 /** How long a bypass lasts before the operator has to re-present the token. */
 const BYPASS_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
