@@ -2,7 +2,8 @@
 --
 --   events             anonymous usage events: counts, durations and error
 --                      codes, never anything a founder wrote
---   knowledge_sources  documents in the knowledge base
+--   knowledge_sources  documents in the knowledge base: the course Companion's
+--                      chapters, and anything an administrator uploads
 --   knowledge_chunks   their text, in pieces, with embeddings for search
 --
 -- Row level security is on for every table, with no policies: the browser's
@@ -34,8 +35,8 @@ alter table public.events enable row level security;
 -- knowledge base: hybrid search (vector similarity + full text)
 -- ============================================================
 
--- Enable pgvector if not already enabled
-CREATE EXTENSION IF NOT EXISTS vector;
+-- pgvector, in Supabase's extensions schema rather than public.
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;
 
 -- Sources: metadata about uploaded documents and URLs
 CREATE TABLE IF NOT EXISTS knowledge_sources (
@@ -46,6 +47,7 @@ CREATE TABLE IF NOT EXISTS knowledge_sources (
   published_date  text,                     -- ISO date or "2024" etc.
   url             text,
   file_name       text,
+  chapter         integer CHECK (chapter BETWEEN 1 AND 99), -- a Companion chapter, loaded by npm run kb:load
   chunk_count     integer NOT NULL DEFAULT 0,
   created_at      timestamptz NOT NULL DEFAULT now()
 );
@@ -57,19 +59,22 @@ CREATE TABLE IF NOT EXISTS knowledge_chunks (
   content         text NOT NULL,
   chunk_index     integer NOT NULL,          -- position within source
   metadata        jsonb NOT NULL DEFAULT '{}', -- section heading, page number, etc.
-  embedding       vector(1536),              -- text-embedding-3-small dimension
+  embedding       extensions.vector(1536),              -- text-embedding-3-small dimension
   tsv             tsvector,                  -- full-text search vector
   created_at      timestamptz NOT NULL DEFAULT now()
 );
 
 -- Indexes for fast retrieval
 -- HNSW works correctly at any table size (unlike IVFFlat which needs training data)
+CREATE INDEX IF NOT EXISTS idx_sources_chapter ON knowledge_sources(chapter);
 CREATE INDEX IF NOT EXISTS idx_chunks_source_id ON knowledge_chunks(source_id);
-CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON knowledge_chunks USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);
+CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON knowledge_chunks USING hnsw (embedding extensions.vector_cosine_ops) WITH (m = 16, ef_construction = 64);
 CREATE INDEX IF NOT EXISTS idx_chunks_tsv ON knowledge_chunks USING gin (tsv);
 
 -- Auto-populate tsvector on insert/update
-CREATE OR REPLACE FUNCTION knowledge_chunks_tsv_trigger() RETURNS trigger AS $$
+CREATE OR REPLACE FUNCTION knowledge_chunks_tsv_trigger() RETURNS trigger
+SET search_path = public, extensions
+AS $$
 BEGIN
   NEW.tsv := to_tsvector('english', NEW.content);
   RETURN NEW;
@@ -86,7 +91,7 @@ CREATE TRIGGER trg_knowledge_chunks_tsv
 -- Uses plainto_tsquery instead of websearch_to_tsquery to avoid crashes
 -- on malformed query strings (unmatched quotes, stop-word-only queries).
 CREATE OR REPLACE FUNCTION hybrid_knowledge_search(
-  query_embedding vector(1536),
+  query_embedding extensions.vector(1536),
   query_text text,
   match_count integer DEFAULT 30,
   vector_weight float DEFAULT 0.7,
@@ -102,6 +107,7 @@ RETURNS TABLE (
   rrf_score float
 )
 LANGUAGE plpgsql
+SET search_path = public, extensions
 AS $$
 DECLARE
   rrf_k constant integer := 60;  -- RRF constant

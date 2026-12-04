@@ -1,8 +1,9 @@
 /**
  * Knowledge base utilities: chunking, embedding, hybrid retrieval.
  *
- * Supports the RAG pipeline for grounding assessment reports in curated
- * source material (PDFs, articles, presentations).
+ * The knowledge base grounds the evaluator's reports in the course
+ * Companion's chapters (loaded by scripts/kb-load.ts), plus anything an
+ * administrator uploads.
  */
 
 import { getSupabase, isSupabaseConfigured } from "./supabase";
@@ -21,6 +22,8 @@ export interface ChunkWithMeta {
     author?: string;
     publishedDate?: string;
     url?: string;
+    /** The Companion chapter this text comes from. */
+    chapter?: number;
     sectionHeading?: string;
   };
 }
@@ -43,6 +46,7 @@ export interface KnowledgeSource {
   published_date: string | null;
   url: string | null;
   file_name: string | null;
+  chapter: number | null;
   chunk_count: number;
   created_at: string;
 }
@@ -67,6 +71,7 @@ export function chunkDocument(
     author?: string;
     publishedDate?: string;
     url?: string;
+    chapter?: number;
   }
 ): ChunkWithMeta[] {
   const cleaned = text.replace(/\r\n/g, "\n").trim();
@@ -207,6 +212,8 @@ export async function ingestDocument(
     publishedDate?: string;
     url?: string;
     fileName?: string;
+    /** A Companion chapter's number. */
+    chapter?: number;
   }
 ): Promise<{ sourceId: string; chunkCount: number }> {
   if (!isSupabaseConfigured()) throw new Error("Supabase not configured");
@@ -219,6 +226,7 @@ export async function ingestDocument(
     author: meta.author,
     publishedDate: meta.publishedDate,
     url: meta.url,
+    chapter: meta.chapter,
   });
 
   if (chunks.length === 0) throw new Error("No content could be extracted from the document");
@@ -237,6 +245,7 @@ export async function ingestDocument(
       published_date: meta.publishedDate || null,
       url: meta.url || null,
       file_name: meta.fileName || null,
+      chapter: meta.chapter ?? null,
       chunk_count: chunks.length,
     })
     .select("id")
@@ -362,11 +371,10 @@ export function formatChunksForPrompt(chunks: RetrievedChunk[]): string {
     bySource.get(sourceKey)!.texts.push(chunk.content);
   }
 
-  const lines: string[] = ["### Curated Knowledge Base (retrieved by relevance)"];
+  const lines: string[] = ["### The course Companion (retrieved by relevance)"];
   lines.push(
-    "The following excerpts are from vetted sources curated by the assessment designer. " +
-    "Use them as Tier 2 evidence — higher trust than live search, lower than advisor inputs. " +
-    "Cite the source when referencing these findings."
+    "Excerpts from the course's Companion, and any other source an administrator added. " +
+    "Name the chapter when you draw on one."
   );
   lines.push("");
 

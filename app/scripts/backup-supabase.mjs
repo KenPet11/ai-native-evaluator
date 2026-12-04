@@ -40,6 +40,8 @@ const APP_ROOT = resolve(__dirname, "..");
 // knowledge_chunks, which references it with an ON DELETE CASCADE foreign key.
 const TABLES = [
   { name: "events", orderBy: "created_at" },
+  { name: "evaluations", orderBy: "created_at" },
+  { name: "test_runs", orderBy: "created_at" },
   { name: "knowledge_sources", orderBy: "created_at" },
   {
     name: "knowledge_chunks",
