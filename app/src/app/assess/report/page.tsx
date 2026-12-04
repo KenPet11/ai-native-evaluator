@@ -3,8 +3,9 @@
 // The report page. A run starts only when asked for (lib/report-session.ts);
 // otherwise the page shows the report saved in this browser.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import QualityPanel, { type QualityState } from "@/components/report/QualityPanel";
 import ReportView from "@/components/report/ReportView";
 import { ASSESS_STAGES, TYPICAL_RUN_MINUTES, parseSseChunk, type AssessStage } from "@/lib/assess-stream";
 import { clearProgress, emptyAnswers, getOrCreateSessionId, loadAnswers, saveAnswers, type Answers } from "@/lib/assessment-data";
@@ -15,7 +16,10 @@ import {
   consumeGenerationRequest,
   decideReportEntry,
   fingerprintAnswers,
+  loadQualityResult,
   loadSavedReport,
+  qualityResultSchema,
+  saveQualityResult,
   saveReport,
   type ReportEntry,
 } from "@/lib/report-session";
@@ -39,11 +43,50 @@ export default function ReportPage() {
   const [answersChanged, setAnswersChanged] = useState(false);
   const [error, setError] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
+  const [quality, setQuality] = useState<QualityState>({ status: "off" });
   // Decided once per page load: reading the "generate" request clears it, and
   // React runs effects twice in development.
   const entryRef = useRef<ReportEntry | null>(null);
   // The run in progress, so leaving the page stops it.
   const runAbortRef = useRef<AbortController | null>(null);
+
+  /**
+   * The quality check, in the background once the report's row is saved. Not
+   * tied to leaving the page: moving to another page of the app lets it
+   * finish. Only an administrator is shown its results.
+   */
+  async function startQualityCheck(answers: Answers, checked: EvaluationReport, evaluationId: string) {
+    const admin = localStorage.getItem("userRole") === "admin";
+    const startedAt = Date.now();
+    emitClientEvent("judge_triggered");
+    if (admin) setQuality({ status: "running" });
+    try {
+      const res = await fetch("/api/judge", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-access-code": localStorage.getItem("accessCode") || "",
+          "x-session-id": getOrCreateSessionId(),
+        },
+        body: JSON.stringify({ evaluationId, answers, report: checked }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: string; check?: unknown };
+      if (!res.ok) throw new Error(body.error || `The server answered ${res.status}.`);
+      if (!admin) return;
+      const result = qualityResultSchema.safeParse(body.check);
+      if (!result.success) throw new Error("The quality check's results arrived in a shape this page cannot show.");
+      try {
+        saveQualityResult(localStorage, evaluationId, result.data);
+      } catch {
+        // Storage full or blocked: the results stay on screen until the page closes.
+      }
+      setQuality({ status: "done", result: result.data });
+    } catch (err) {
+      if (!admin) return;
+      const message = err instanceof Error ? err.message : "The quality check failed.";
+      setQuality({ status: "failed", message: `The quality check did not finish: ${message} (${Math.round((Date.now() - startedAt) / 1000)} s)` });
+    }
+  }
 
   async function runEvaluation(answers: Answers) {
     if (runAbortRef.current && !runAbortRef.current.signal.aborted) return; // one run at a time
@@ -121,12 +164,14 @@ export default function ReportPage() {
             setReport(received);
             setGeneratedAt(finishedAt);
             setAnswersChanged(false);
+            setQuality({ status: "off" });
             setPhase("complete");
             emitClientEvent("report_completed", {
               duration_ms: Date.now() - startedAt,
               words_cut_short: received.wordsCutShort,
             });
             finished = true;
+            if (event.evaluationId) void startQualityCheck(answers, received, event.evaluationId);
           }
         }
       }
@@ -141,6 +186,10 @@ export default function ReportPage() {
       if (runAbortRef.current === run) runAbortRef.current = null;
     }
   }
+
+  // Started from the page's opening effect; an effect event, so the effect
+  // does not re-run when the function is re-created.
+  const runOnOpen = useEffectEvent((answers: Answers) => runEvaluation(answers));
 
   useEffect(() => {
     try {
@@ -173,10 +222,13 @@ export default function ReportPage() {
 
     /* eslint-disable react-hooks/set-state-in-effect -- the answers and the saved report live in browser storage, read after hydration */
     setVentureName(answers.venture.name.trim());
-    setIsAdmin(localStorage.getItem("userRole") === "admin");
+    const admin = localStorage.getItem("userRole") === "admin";
+    setIsAdmin(admin);
     if (entry.action === "show_saved") {
       const saved = loadSavedReport(localStorage);
       if (saved) {
+        const checked = admin && saved.evaluationId ? loadQualityResult(localStorage, saved.evaluationId) : null;
+        if (checked) setQuality({ status: "done", result: checked });
         setReport(saved.report);
         setGeneratedAt(saved.generatedAt);
         setAnswersChanged(entry.answersChanged);
@@ -192,7 +244,7 @@ export default function ReportPage() {
 
     // Start on the next tick: in development React mounts, unmounts and
     // mounts again, and the unmount must cancel before a request is sent.
-    const timer = window.setTimeout(() => runEvaluation(answers), 0);
+    const timer = window.setTimeout(() => runOnOpen(answers), 0);
     return () => {
       window.clearTimeout(timer);
       runAbortRef.current?.abort();
@@ -368,6 +420,7 @@ export default function ReportPage() {
       <div className="flex-1">
         <div className="mx-auto max-w-3xl px-3 py-8 sm:px-4 lg:px-8 lg:py-10">
           <ReportView report={report} generatedAt={generatedAt} />
+          {isAdmin && <QualityPanel state={quality} scorecard={report.scorecard} />}
           <p className="no-print mt-10 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-800">
             This report is saved only in this browser. Print it, save it as a PDF or download it to keep a copy: clearing
             your browser data removes it.

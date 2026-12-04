@@ -4,6 +4,7 @@
 
 import { z } from "zod";
 import { LIMITS, type Answers } from "./assessment-data";
+import { evaluationReportSchema } from "./report";
 import { DIMENSION_IDS, allTests, type DimensionId } from "./standard";
 
 // ============================================================
@@ -92,6 +93,28 @@ export const answersSchema = z
   .strict() satisfies z.ZodType<Answers>;
 
 export const assessRequestSchema = z.object({ answers: answersSchema }).strict();
+
+// POST /api/judge: the quality check on a report this browser was given. The
+// report is the one /api/assess returned; the route checks its verdicts
+// against the saved row before any model call.
+export const MAX_REPORT_JSON_CHARS = 100_000;
+
+export const judgeRequestSchema = z
+  .object({
+    evaluationId: z.uuid(),
+    answers: answersSchema,
+    report: evaluationReportSchema.refine((report) => JSON.stringify(report).length <= MAX_REPORT_JSON_CHARS, "The report is too long."),
+  })
+  .strict();
+
+// POST /api/admin/test-runner: one fictional venture from lib/test-cases.
+export const testRunRequestSchema = z
+  .object({
+    caseId: z.string().min(1).max(40),
+    withQualityCheck: z.boolean(),
+    batchId: z.string().min(1).max(64).nullable(),
+  })
+  .strict();
 
 // POST /api/parse-document handles FormData, not JSON, so no Zod schema here —
 // validation happens in the route handler (file type, size).

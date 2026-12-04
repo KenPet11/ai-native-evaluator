@@ -34,6 +34,7 @@ export type RateLimitTier =
   | "auth"
   | "assess"
   | "judge"
+  | "testRun"
   | "parseDocument"
   | "default"
   | "burst";
@@ -42,6 +43,7 @@ const PROD_TIER_LIMITS: Record<RateLimitTier, { requests: number; windowSec: num
   auth: { requests: 10, windowSec: 60 },
   assess: { requests: 5, windowSec: 3600 },
   judge: { requests: 10, windowSec: 3600 },
+  testRun: { requests: 30, windowSec: 3600 },
   parseDocument: { requests: 30, windowSec: 3600 },
   default: { requests: 60, windowSec: 60 },
   burst: { requests: 120, windowSec: 60 },
@@ -51,6 +53,7 @@ const DEV_TIER_LIMITS: Record<RateLimitTier, { requests: number; windowSec: numb
   auth: { requests: 1000, windowSec: 60 },
   assess: { requests: 1000, windowSec: 3600 },
   judge: { requests: 1000, windowSec: 3600 },
+  testRun: { requests: 1000, windowSec: 3600 },
   parseDocument: { requests: 1000, windowSec: 3600 },
   default: { requests: 1000, windowSec: 60 },
   burst: { requests: 1000, windowSec: 60 },

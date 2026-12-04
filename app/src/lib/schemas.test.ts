@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { emptyAnswers, LIMITS } from "./assessment-data";
-import { assessRequestSchema, eventsRequestSchema } from "./schemas";
+import type { EvaluationReport } from "./report";
+import { assessRequestSchema, eventsRequestSchema, judgeRequestSchema, MAX_REPORT_JSON_CHARS, testRunRequestSchema } from "./schemas";
+import { scoreAnswers } from "./verdict";
 
 // The events endpoint must never become a channel for assessment content.
 describe("eventsRequestSchema", () => {
@@ -65,5 +67,38 @@ describe("assessRequestSchema", () => {
     const c = answers();
     (c.venture as { stage: string }).stage = "scaling";
     expect(assessRequestSchema.safeParse({ answers: c }).success).toBe(false);
+  });
+});
+
+describe("judgeRequestSchema", () => {
+  const answers = emptyAnswers();
+  answers.venture.name = "Harbor Desk";
+  const report: EvaluationReport = {
+    venture: { name: "Harbor Desk", oneLine: "" },
+    summary: "",
+    scorecard: scoreAnswers(answers, []),
+    notes: {},
+    nextMoves: [],
+    sources: [],
+    wordsCutShort: false,
+  };
+  const ok = { evaluationId: "7b0e6a52-7c6a-4f61-9a39-1f1f2c9b8e11", answers, report };
+
+  it("accepts a report with the id of its row", () => {
+    expect(judgeRequestSchema.safeParse(ok).success).toBe(true);
+  });
+
+  it("refuses an id that is not a UUID, a report too long to be one the app wrote, and extra fields", () => {
+    expect(judgeRequestSchema.safeParse({ ...ok, evaluationId: "1 or 1=1" }).success).toBe(false);
+    expect(judgeRequestSchema.safeParse({ ...ok, report: { ...report, summary: "x".repeat(MAX_REPORT_JSON_CHARS) } }).success).toBe(false);
+    expect(judgeRequestSchema.safeParse({ ...ok, extra: true }).success).toBe(false);
+  });
+});
+
+describe("testRunRequestSchema", () => {
+  it("takes a case id, the quality check choice and an optional batch", () => {
+    expect(testRunRequestSchema.safeParse({ caseId: "thin", withQualityCheck: true, batchId: null }).success).toBe(true);
+    expect(testRunRequestSchema.safeParse({ caseId: "", withQualityCheck: true, batchId: null }).success).toBe(false);
+    expect(testRunRequestSchema.safeParse({ caseId: "thin", withQualityCheck: "yes", batchId: null }).success).toBe(false);
   });
 });

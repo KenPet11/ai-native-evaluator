@@ -1,15 +1,17 @@
 // A paid run starts only when asked for; the saved report is shown otherwise.
 
 import { describe, expect, it } from "vitest";
-import { emptyAnswers, GENERATE_REQUEST_KEY, REPORT_KEY } from "./assessment-data";
+import { emptyAnswers, GENERATE_REQUEST_KEY, QUALITY_KEY, REPORT_KEY } from "./assessment-data";
 import type { EvaluationReport } from "./report";
 import {
   clearSavedReport,
   consumeGenerationRequest,
   decideReportEntry,
   fingerprintAnswers,
+  loadQualityResult,
   loadSavedReport,
   requestGeneration,
+  saveQualityResult,
   saveReport,
   type SavedReport,
 } from "./report-session";
@@ -96,5 +98,33 @@ describe("the saved report", () => {
     saveReport(local, s);
     clearSavedReport(local);
     expect(loadSavedReport(local)).toBeNull();
+  });
+});
+
+describe("the quality check's saved results", () => {
+  const result = {
+    checks: { Q1: "pass", Q2: "fail" } as Record<string, "pass" | "fail">,
+    notes: { Q2: "D1's quote is a plan." },
+    passed: 1,
+    total: 2,
+    agreement: 0.9,
+    compared: 30,
+    judgeVerdicts: { D1: "no" as const },
+    model: "judge-model",
+    durationMs: 41_000,
+  };
+
+  it("are read back only for the report they checked, and go with it", () => {
+    const local = memoryStore();
+    saveQualityResult(local, "report-1", result);
+    expect(loadQualityResult(local, "report-1")).toEqual(result);
+    expect(loadQualityResult(local, "report-2")).toBeNull();
+    local.setItem(QUALITY_KEY, "{broken");
+    expect(loadQualityResult(local, "report-1")).toBeNull();
+
+    saveReport(local, saved());
+    saveQualityResult(local, "report-1", result);
+    clearSavedReport(local);
+    expect(local.map.size).toBe(0);
   });
 });

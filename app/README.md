@@ -11,6 +11,9 @@ You need Node.js 26 or 24 (at least 26.12.1 or 24.22.1) and your own keys.
 3. For the database: create a Supabase project, put its `SUPABASE_URL` and secret key in `.env.local`, and run each file in `supabase/migrations/` in order in its SQL editor.
 4. For the knowledge base: clone the course repo, then `npm run kb:load -- <your clone>/companion`. It loads the Companion's 20 chapters (the embeddings cost well under a cent) and can be run again after the Companion changes.
 5. `npm run dev`, then open http://localhost:3000 and type your access code. http://localhost:3000/api/health lists which settings are present and whether the services answer.
+6. Optional: `ADMIN_CODE` and `OPENAI_API_KEY`. Signing in with the admin code opens the admin dashboard (an overview of saved reports, the test runner and the knowledge base). With an OpenAI key, a second model checks each report after it is shown: it answers the tests itself without seeing the report, and checks the report against ten rules. Only administrators see the result.
+
+The dashboard reads whichever database `.env.local` names, so open it only against the database you mean to look at. Each test run costs money (the dashboard shows each run's cost at list prices, a few cents to about ten).
 
 ## Commands
 
@@ -25,8 +28,9 @@ From this folder:
 ## Layout
 
 - `src/app/`: pages and API routes
-- `src/lib/`: the standard and its verdict rules, the evaluation (`evaluate.ts`: the model calls, searches and knowledge retrieval), the report, security, request limits, settings and schemas
-- `src/components/`: the form's and the report's building blocks
+- `src/lib/`: the standard and its verdict rules, the evaluation (`evaluate.ts`: the model calls, searches and knowledge retrieval), the report, the quality check (`quality-check.ts` and its rules in `quality-rules.ts`), costs, the dashboard's metrics, security, request limits, settings and schemas
+- `src/lib/test-cases/`: five fictional ventures, each with the verdicts it should get
+- `src/components/`: the form's, the report's and the admin dashboard's building blocks
 - `supabase/migrations/`: database schema (run in order on your own Supabase project). The results tables accept only short codes, never words.
 - `scripts/`: loading the knowledge base, backups, and running against a test project
 - `e2e/`: the browser tests

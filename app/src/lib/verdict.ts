@@ -136,7 +136,7 @@ export function quoteIsFounders(quote: string, founderWords: string): boolean {
 
 // -- Scoring --
 
-const OPEN_EVIDENCE = "Open until the venture hires: a team of one has no one to coach, hire or promote yet.";
+export const OPEN_EVIDENCE = "Open until the venture hires: a team of one has no one to coach, hire or promote yet.";
 const OPEN_QUESTION = "Once you hire, how will this work?";
 const NO_ANSWER_EVIDENCE = "The evaluator gave no answer for this test.";
 const QUOTE_NOT_FOUND_EVIDENCE = "The evaluator's answer could not be matched to your own words, so it stays unconfirmed.";

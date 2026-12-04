@@ -94,7 +94,8 @@ ${shapeNotes.length ? `\n# This venture\n\n${shapeNotes.map((n) => `- ${n}`).joi
 ${standard}`;
 }
 
-export function testsUserMessage(answers: Answers): string {
+/** The venture and everything the founder wrote, as tagged data. Shared with the quality check. */
+export function founderAnswersBlock(answers: Answers): string {
   const dimensions = DIMENSIONS.map((d) => {
     const a = answers.dimensions[d.id];
     const parts = [
@@ -107,7 +108,11 @@ export function testsUserMessage(answers: Answers): string {
 
 <founder_answers>
 ${dimensions.join("\n\n")}
-</founder_answers>
+</founder_answers>`;
+}
+
+export function testsUserMessage(answers: Answers): string {
+  return `${founderAnswersBlock(answers)}
 
 Answer every test from these answers.`;
 }
