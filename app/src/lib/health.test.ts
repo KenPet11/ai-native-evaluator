@@ -121,6 +121,26 @@ describe("GET /api/health", () => {
     expect(services.ping).not.toHaveBeenCalled();
   });
 
+  it("is ok on your own computer with only the two settings a report needs", async () => {
+    for (const key of ["OPENAI_API_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"]) {
+      vi.stubEnv(key, "");
+    }
+    const { body } = await health();
+    expect(body.status).toBe("ok");
+    expect(body.missing_required).toEqual([]);
+    expect(body.missing_to_deploy).toEqual(["openai", "supabase"]);
+    expect(body.services.database).toBe("not configured");
+  });
+
+  it("is degraded when a report cannot run", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    services.ping.mockResolvedValue("PONG");
+    const { body } = await health();
+    expect(body.status).toBe("degraded");
+    expect(body.missing_required).toEqual(["anthropic"]);
+    expect(body.missing_to_deploy).toEqual([]);
+  });
+
   it("never shows addresses or keys", async () => {
     services.ping.mockResolvedValue("PONG");
     const { body } = await health();

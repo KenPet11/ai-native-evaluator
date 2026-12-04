@@ -161,22 +161,25 @@ function warnOrThrow(e: Env): void {
   const missingRequired = REQUIRED_IN_PROD.filter((k) => !e[k]);
 
   if (missingRequired.length > 0) {
-    const msg = `[env] Missing required env vars: ${missingRequired.join(", ")}.`;
+    const msg = `[env] Not set: ${missingRequired.join(", ")}.`;
     if (isProd) {
       // In production, fail loud. getEnv() throws, route handlers return
       // 500s, and the problem shows up in Vercel logs and Sentry immediately.
-      throw new Error(`${msg} Check Vercel project settings.`);
+      throw new Error(`${msg} A deployment needs every one of them: add them to the host's environment variables.`);
     } else {
-      console.warn(`${msg} (dev only — would fail in production)`);
+      console.warn(
+        `${msg} On your own computer the app runs what it can without them ` +
+          "(the README's services table says what each adds); a deployment refuses to start."
+      );
     }
   }
 
   // Say it once, so an empty admin dashboard is never a mystery.
   if (hasDatabase(e) && !allowsRunRecording(e)) {
     console.warn(
-      "[env] Run data is NOT being saved: this is not the live deployment " +
-        "(VERCEL_ENV is not \"production\"). To record runs into a test project " +
-        "of your own, use npm run dev:test (README, Testing against a test project)."
+      "[env] Reports are NOT being saved, so no quality check runs: this is not " +
+        "the live deployment (VERCEL_ENV is not \"production\"). To save them from " +
+        "your own computer, see app/README.md, \"Run it\", step 7."
     );
   }
 
@@ -289,13 +292,21 @@ export function getMaintenanceStatus(): MaintenanceStatus {
 }
 
 /**
- * Integrations required for the core assessment flow. If any of these are
- * missing, /api/health reports "degraded" and the deploy should be
- * considered broken.
+ * What a report needs on any computer: without either, nothing runs, and
+ * /api/health reports "degraded".
  */
-export const REQUIRED_INTEGRATIONS = [
+export const REQUIRED_TO_RUN = [
   "anthropic",
+  "accessCode",
+] as const satisfies ReadonlyArray<keyof IntegrationStatus>;
+
+/**
+ * What a deployment needs as well, for the knowledge base, saved results and
+ * the quality check (REQUIRED_IN_PROD above: a production server refuses to
+ * start without them). On your own computer /api/health lists them under
+ * "missing_to_deploy" and still reports "ok".
+ */
+export const REQUIRED_TO_DEPLOY = [
   "openai",
   "supabase",
-  "accessCode",
 ] as const satisfies ReadonlyArray<keyof IntegrationStatus>;

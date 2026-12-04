@@ -13,6 +13,12 @@
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { getEnv } from "./env";
 
+/**
+ * The private storage bucket an administrator's knowledge-base upload waits in
+ * until its text is read. supabase/migrations/001 creates it under this name.
+ */
+export const KNOWLEDGE_UPLOADS_BUCKET = "knowledge-uploads";
+
 let cachedClient: SupabaseClient | null = null;
 
 /**

@@ -182,7 +182,7 @@ alter table public.knowledge_sources enable row level security;
 alter table public.knowledge_chunks enable row level security;
 
 -- The private bucket admin knowledge-base uploads are staged in
--- (src/app/api/admin/knowledge). The spelling is the one the code uses.
+-- (src/app/api/admin/knowledge), named in src/lib/supabase.ts.
 insert into storage.buckets (id, name, public)
-values ('knowlege-uploads', 'knowlege-uploads', false)
+values ('knowledge-uploads', 'knowledge-uploads', false)
 on conflict (id) do nothing;

@@ -9,6 +9,7 @@ import {
 } from "@/lib/knowledge";
 import { ModelRefusalError } from "@/lib/models";
 import { readPdfWithClaude } from "@/lib/pdf-ocr";
+import { KNOWLEDGE_UPLOADS_BUCKET } from "@/lib/supabase";
 
 // Ingestion reads PDFs with Claude and embeds every chunk, which can take
 // 2-4 min for a large document.
@@ -204,7 +205,7 @@ async function handleStorageIngest(body: Record<string, string>) {
     const supabase = (await import("@/lib/supabase")).getSupabase();
 
     const { data: fileData, error: downloadError } = await supabase.storage
-      .from("knowlege-uploads")
+      .from(KNOWLEDGE_UPLOADS_BUCKET)
       .download(storagePath);
 
     if (downloadError || !fileData) {
@@ -268,7 +269,7 @@ async function handleStorageIngest(body: Record<string, string>) {
 async function removeStagedUpload(storagePath: string) {
   try {
     const supabase = (await import("@/lib/supabase")).getSupabase();
-    const { error } = await supabase.storage.from("knowlege-uploads").remove([storagePath]);
+    const { error } = await supabase.storage.from(KNOWLEDGE_UPLOADS_BUCKET).remove([storagePath]);
     if (error) {
       console.error(
         `[knowledge] Failed to clean up staged upload ${storagePath}: ${error.message}. ` +

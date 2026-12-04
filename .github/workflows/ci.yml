@@ -27,7 +27,14 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - run: npm ci
+      # What a first-time student sees after cloning: it stays free of warnings.
+      - name: Install, with no warnings
+        run: |
+          npm ci 2>&1 | tee "$RUNNER_TEMP/npm-ci.log"
+          if grep -i "npm warn" "$RUNNER_TEMP/npm-ci.log"; then
+            echo "::error::npm ci printed warnings"
+            exit 1
+          fi
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

@@ -62,10 +62,8 @@ const STORAGE_PAGE = 100;
 // ---------------------------------------------------------------------------
 //
 // Database tables are only half the picture. Knowledge-base uploads are
-// staged in a Supabase Storage bucket ("knowlege-uploads" — the typo is baked
-// into the bucket name and matches all three call sites in
-// src/app/api/admin/knowledge/) before the text is extracted into
-// knowledge_chunks.
+// staged in a Supabase Storage bucket ("knowledge-uploads", named in
+// src/lib/supabase.ts) before the text is extracted into knowledge_chunks.
 //
 // The bucket is meant to be transient: the ingestion route deletes each
 // object once extraction succeeds. In practice cleanup has leaked, so

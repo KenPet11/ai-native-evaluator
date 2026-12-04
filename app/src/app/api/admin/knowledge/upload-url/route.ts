@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { apiGuard } from "@/lib/security";
-import { getSupabase, isSupabaseConfigured } from "@/lib/supabase";
+import { getSupabase, isSupabaseConfigured, KNOWLEDGE_UPLOADS_BUCKET } from "@/lib/supabase";
 import { randomUUID } from "crypto";
 
 /**
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     const storagePath = `${randomUUID()}.${ext}`;
 
     const { data, error } = await supabase.storage
-      .from("knowlege-uploads")
+      .from(KNOWLEDGE_UPLOADS_BUCKET)
       .createSignedUploadUrl(storagePath);
 
     if (error) {

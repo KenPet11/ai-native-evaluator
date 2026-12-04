@@ -25,7 +25,8 @@ import {
   getIntegrationStatus,
   getMaintenanceStatus,
   isRunRecordingEnabled,
-  REQUIRED_INTEGRATIONS,
+  REQUIRED_TO_DEPLOY,
+  REQUIRED_TO_RUN,
 } from "@/lib/env";
 
 // Always evaluate at request time so the response reflects current env state,
@@ -41,7 +42,12 @@ export async function GET() {
     const integrations = getIntegrationStatus();
     const maintenance = getMaintenanceStatus();
 
-    const missing = REQUIRED_INTEGRATIONS.filter((k) => !integrations[k]);
+    // A report needs two settings anywhere. A deployment needs two more, and
+    // refuses to start without them (getEnv() above throws), so on your own
+    // computer they are listed apart and are not a fault.
+    const isDeployment = env.NODE_ENV === "production";
+    const missingToDeploy = REQUIRED_TO_DEPLOY.filter((k) => !integrations[k]);
+    const missing = [...REQUIRED_TO_RUN.filter((k) => !integrations[k]), ...(isDeployment ? missingToDeploy : [])];
     const { states: services, knowledgeChapters } = await checkServices();
     const unreachable = Object.entries(services)
       .filter(([, state]) => state === "unreachable")
@@ -68,6 +74,8 @@ export async function GET() {
         // Must be true on the live site, false everywhere else.
         records_runs: isRunRecordingEnabled(),
         missing_required: missing,
+        // On your own computer: what a deployment will also need.
+        missing_to_deploy: isDeployment ? [] : missingToDeploy,
         timestamp: new Date().toISOString(),
       },
       {

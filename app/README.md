@@ -8,10 +8,13 @@ You need Node.js 26 or 24 (at least 26.12.1 or 24.22.1) and your own keys.
 
 1. `npm ci`
 2. Copy `.env.example` to `.env.local` and fill in at least `ACCESS_CODE` (any string you choose) and `ANTHROPIC_API_KEY`. Each setting in `.env.example` says what it does and what happens without it.
-3. For the database: create a Supabase project, put its `SUPABASE_URL` and secret key in `.env.local`, and run each file in `supabase/migrations/` in order in its SQL editor.
-4. For the knowledge base: clone the course repo, then `npm run kb:load -- <your clone>/companion`. It loads the Companion's 20 chapters (the embeddings cost well under a cent) and can be run again after the Companion changes.
-5. `npm run dev`, then open http://localhost:3000 and type your access code. http://localhost:3000/api/health lists which settings are present and whether the services answer. A report takes under a minute.
-6. Optional: `ADMIN_CODE` and `OPENAI_API_KEY`. Signing in with the admin code opens the admin dashboard (an overview of saved reports, the test runner and the knowledge base). With an OpenAI key, a second model checks each report after it is shown: it answers the tests itself without seeing the report, and checks the report against ten rules. Only administrators see the result.
+3. `npm run dev`, then open http://localhost:3000 and type your access code. A report takes under a minute. That is the whole app on two keys; the steps below add the rest, and http://localhost:3000/api/health says at any point which settings are present, whether the services answer, and what a deployment would still need.
+4. For the database: create a Supabase project, put its `SUPABASE_URL` and secret key in `.env.local`, and run each file in `supabase/migrations/` in order in its SQL editor.
+5. For the knowledge base: add `OPENAI_API_KEY` to `.env.local` (it makes the embeddings), clone the course repo (`git clone https://github.com/KenPet11/building-ai-ventures`), then `npm run kb:load -- <your clone>/companion`. It loads the Companion's 20 chapters (the embeddings cost well under a cent) and can be run again after the Companion changes. From then on the report is written with the Companion's passages on the venture's gaps in front of it.
+6. Optional: `TAVILY_API_KEY` for web searches on the venture's market, and `ADMIN_CODE`. Signing in with the admin code opens the admin dashboard: an overview of saved reports, the test runner and the knowledge base.
+7. Optional, to see saved results and the quality check on your own computer: set `RECORD_RUNS_OUTSIDE_PRODUCTION=1` in `.env.local`. Without it only a live deployment saves anything. With it, each report's codes are saved to your database, the dashboard's overview fills in, and a second model checks each report after it is shown: it answers the tests itself without seeing the report, and checks the report against ten rules. Only someone signed in with the admin code sees its result. Once the same database serves a live deployment, clear the setting and use `npm run dev:test` (below), so test runs never mix into real results.
+
+Restart `npm run dev` after changing `.env.local`.
 
 The dashboard reads whichever database `.env.local` names, so open it only against the database you mean to look at. Each test run is paid: about $0.12 with its quality check, and the dashboard shows each run's cost at list prices.
 
@@ -21,7 +24,7 @@ The dashboard reads whichever database `.env.local` names, so open it only again
 2. Add your settings as environment variables. A deployment needs `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and fails without them.
 3. Deploy, then open `/api/health` on your link.
 
-Only the live (production) deployment saves results and usage events, so previews and your own computer never write to its database. On a host other than Vercel, set `RECORD_RUNS_OUTSIDE_PRODUCTION=1` on the live server to save them.
+Only the live (production) deployment saves results and usage events, so previews never write to its database, and neither does your own computer unless you set `RECORD_RUNS_OUTSIDE_PRODUCTION=1` there. On a host other than Vercel, set it on the live server to save them.
 
 ## Commands
 
