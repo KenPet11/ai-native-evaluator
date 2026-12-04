@@ -28,7 +28,7 @@ A class of 60, each running it three times, would cost about $25 in model calls.
 | Upstash Redis | Request limits shared across servers | Optional | Each server keeps its own limits in memory |
 | Sentry | Error reports, with no content | Optional | Errors go to the server log only |
 
-To swap one for another: the model calls are in `app/src/lib/models.ts`, `claude-call.ts` and `openai-call.ts`; the searches in `research.ts`; the knowledge base in `knowledge.ts` (the database's vector size must match the embedding model); the database in `supabase.ts` and `app/supabase/migrations/`, which run on any Postgres with pgvector; request limits in `rate-limit.ts`. Any host that runs Node.js can serve it with `npm run build` and `npm start`.
+To swap one for another: the model calls are in `app/src/lib/models.ts`, `claude-call.ts` and `openai-call.ts`; the searches in `research.ts`; the knowledge base in `knowledge.ts` (the database's vector size must match the embedding model); the database in `supabase.ts` (Supabase's client; every query goes through it) and `app/supabase/migrations/` (Postgres with pgvector; two statements are Supabase's own, the `extensions` schema and the storage bucket for uploads); request limits in `rate-limit.ts`. Any host that runs Node.js can serve it with `npm run build` and `npm start`.
 
 ## Privacy
 

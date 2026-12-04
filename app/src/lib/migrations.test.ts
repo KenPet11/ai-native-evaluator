@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { KNOWLEDGE_UPLOADS_BUCKET } from "./supabase";
 
 const dir = path.resolve(import.meta.dirname, "..", "..", "supabase", "migrations");
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
@@ -40,5 +41,10 @@ describe("the migrations", () => {
           : ["case_id", "case_name", "error", "judge_model", "run_batch_id", "status"]
       );
     }
+  });
+
+  it("create the private upload bucket under the name the code uses", () => {
+    const values = /insert into storage[.]buckets [(]id, name, public[)][^;]*values [(]([^)]*)[)]/i.exec(sql)?.[1];
+    expect(values).toBe(`'${KNOWLEDGE_UPLOADS_BUCKET}', '${KNOWLEDGE_UPLOADS_BUCKET}', false`);
   });
 });
