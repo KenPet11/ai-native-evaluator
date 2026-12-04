@@ -1,6 +1,6 @@
 // Signing in: a wrong code is refused, the right one opens the form.
 
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { E2E_ACCESS_CODE } from "../playwright.config";
 
 test("a wrong code is refused and the right one opens the form", async ({ page }) => {

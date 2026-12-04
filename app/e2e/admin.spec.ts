@@ -3,7 +3,8 @@
 // The test answers the admin routes itself, from the app's own code run on a
 // fictional case, so no model or database is reached.
 
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { E2E_ACCESS_CODE, E2E_ADMIN_CODE } from "../playwright.config";
 import { summarizeEvaluations, type MetricsRow } from "../src/lib/metrics";
 import { compareToExpected, getTestCase } from "../src/lib/test-cases";

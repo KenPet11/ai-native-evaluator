@@ -3,7 +3,8 @@
 // The test answers /api/assess itself with a fictional report, so no model,
 // search service or database is reached.
 
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { E2E_ACCESS_CODE, E2E_ADMIN_CODE } from "../playwright.config";
 import { emptyAnswers, STORAGE_KEY, STEP_KEY, SEEN_WELCOME_KEY, type Answers } from "../src/lib/assessment-data";
 import { encodeSseEvent } from "../src/lib/assess-stream";

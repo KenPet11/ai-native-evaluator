@@ -100,7 +100,7 @@ export default function AssessPage() {
       router.replace("/");
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only sign-in check after hydration; this page is prerendered
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only sign-in check after hydration; the server renders this page without the browser's storage
     setAuthed(true);
     getOrCreateSessionId();
     emitClientEvent("assessment_started");

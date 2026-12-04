@@ -1,11 +1,16 @@
 // Next.js 16 Proxy (formerly "middleware") — runs before every route handler
-// and page render. Two responsibilities, in this order:
+// and page render. Three responsibilities, in this order:
 //
 //   1. Maintenance mode  — when MAINTENANCE_MODE is on, serve the maintenance
 //      page for pages and 503 for APIs, so the site can be parked without
 //      accruing LLM/API spend.
 //   2. Origin validation — CSRF defense on mutating /api/* requests, so per-route
 //      handlers don't need to duplicate it.
+//   3. The page policy   — every page, the maintenance page included, goes out
+//      with a Content-Security-Policy that carries a nonce made for that one
+//      response (src/lib/csp.ts). Next.js reads the nonce from the request
+//      headers set here and puts it on its own scripts, which is why every
+//      page is rendered per request (src/app/layout.tsx).
 //
 // Rate limiting and auth remain in the route handlers because they need
 // route-specific logic and the Upstash SDK.
@@ -14,8 +19,10 @@
 // default (the `runtime` segment option is not available here). It still can't
 // import from server-only modules like lib/env.ts without dragging their
 // dependency graph into the proxy bundle, so it reads process.env directly.
+// lib/csp.ts imports nothing, so it is safe here.
 
 import { NextRequest, NextResponse } from "next/server";
+import { buildPagePolicy, makeNonce, originOf } from "@/lib/csp";
 
 export const config = {
   // Everything except Next.js build output. The proxy needs page routes (for
@@ -136,7 +143,7 @@ function handleMaintenance(req: NextRequest): NextResponse | null {
   // --- Block: pages render the maintenance notice ---
   if (url.pathname === MAINTENANCE_PATH) return null; // avoid a rewrite loop
 
-  const res = NextResponse.rewrite(new URL(MAINTENANCE_PATH, req.url));
+  const res = pageResponse(req, new URL(MAINTENANCE_PATH, req.url));
   res.headers.set("Cache-Control", "no-store");
   res.headers.set("X-Robots-Tag", "noindex");
   return res;
@@ -219,6 +226,62 @@ function checkOrigin(req: NextRequest): NextResponse {
 }
 
 // ---------------------------------------------------------------------------
+// The page policy
+// ---------------------------------------------------------------------------
+
+/** The header Next.js reads the nonce from, and the one a server component can read. */
+const POLICY_HEADER = "Content-Security-Policy";
+const NONCE_HEADER = "x-nonce";
+
+function arrivedOverHttps(req: NextRequest): boolean {
+  // Behind a host's own front end the request reaches the app as HTTP, and
+  // the first x-forwarded-proto value says how the visitor sent it.
+  const forwarded = req.headers.get("x-forwarded-proto")?.split(",")[0].trim();
+  return (forwarded ?? req.nextUrl.protocol.replace(":", "")) === "https";
+}
+
+/**
+ * Origins besides this site that a page's own code calls. Sentry's, when its
+ * browser DSN is set. The database's, on the admin dashboard only: a
+ * knowledge-base upload goes from the browser straight to its storage.
+ */
+function connectSources(pathname: string): string[] {
+  const sources: string[] = [];
+  const sentry = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN);
+  if (sentry) sources.push(sentry);
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    const database = originOf(process.env.SUPABASE_URL);
+    if (database) sources.push(database);
+  }
+  return sources;
+}
+
+/**
+ * Lets a page request through (or rewrites it to `rewriteTo`) with a fresh
+ * nonce: on the request, where Next.js picks it up to mark its scripts, and in
+ * the policy on the response, where the browser enforces it.
+ */
+function pageResponse(req: NextRequest, rewriteTo?: URL): NextResponse {
+  const nonce = makeNonce();
+  const policy = buildPagePolicy({
+    nonce,
+    development: process.env.NODE_ENV === "development",
+    https: arrivedOverHttps(req),
+    connect: connectSources(req.nextUrl.pathname),
+  });
+
+  // Set, never appended: a visitor cannot supply either header.
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set(NONCE_HEADER, nonce);
+  requestHeaders.set(POLICY_HEADER, policy);
+
+  const init = { request: { headers: requestHeaders } };
+  const res = rewriteTo ? NextResponse.rewrite(rewriteTo, init) : NextResponse.next(init);
+  res.headers.set(POLICY_HEADER, policy);
+  return res;
+}
+
+// ---------------------------------------------------------------------------
 // Entry point
 // ---------------------------------------------------------------------------
 
@@ -227,10 +290,10 @@ export function proxy(req: NextRequest) {
   if (parked) return parked;
 
   // The matcher covers all routes so maintenance mode can intercept pages.
-  // Origin validation stays scoped to /api/* exactly as before.
+  // Origin validation is for /api/*; everything else is a page.
   if (req.nextUrl.pathname.startsWith("/api/")) {
     return checkOrigin(req);
   }
 
-  return NextResponse.next();
+  return pageResponse(req);
 }

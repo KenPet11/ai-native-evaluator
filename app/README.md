@@ -39,6 +39,7 @@ From this folder:
 ## Layout
 
 - `src/app/`: pages and API routes
+- `src/proxy.ts`: what runs before every request: parked mode, the origin check on API calls, and the page policy (`src/lib/csp.ts`), which lets a page run only scripts carrying that response's nonce
 - `src/lib/`: the standard and its verdict rules, the evaluation (`evaluate.ts`: the model calls, searches and knowledge retrieval), the report, the quality check (`quality-check.ts` and its rules in `quality-rules.ts`), costs, the dashboard's metrics, security, request limits, settings and schemas
 - `src/lib/test-cases/`: five fictional ventures, each with the verdicts it should get
 - `src/components/`: the form's, the report's and the admin dashboard's building blocks
