@@ -242,17 +242,20 @@ function arrivedOverHttps(req: NextRequest): boolean {
 
 /**
  * Origins besides this site that a page's own code calls. Sentry's, when its
- * browser DSN is set. The database's, on the admin dashboard only: a
- * knowledge-base upload goes from the browser straight to its storage.
+ * browser DSN is set. The database's, because a knowledge-base upload goes
+ * from the admin dashboard straight to its storage.
+ *
+ * The same list on every page, never one page's own: the browser keeps the
+ * policy of the document it loaded, and the app moves between pages without
+ * loading a new one. The dashboard is reached from the sign-in page, so a list
+ * only `/admin` carried would never be the one in force there.
  */
-function connectSources(pathname: string): string[] {
+function connectSources(): string[] {
   const sources: string[] = [];
   const sentry = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN);
   if (sentry) sources.push(sentry);
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
-    const database = originOf(process.env.SUPABASE_URL);
-    if (database) sources.push(database);
-  }
+  const database = originOf(process.env.SUPABASE_URL);
+  if (database) sources.push(database);
   return sources;
 }
 
@@ -267,7 +270,7 @@ function pageResponse(req: NextRequest, rewriteTo?: URL): NextResponse {
     nonce,
     development: process.env.NODE_ENV === "development",
     https: arrivedOverHttps(req),
-    connect: connectSources(req.nextUrl.pathname),
+    connect: connectSources(),
   });
 
   // Set, never appended: a visitor cannot supply either header.

@@ -52,13 +52,16 @@ describe("the page policy", () => {
     expect(policyOf(res)).not.toContain("*");
   });
 
-  it("names the database only on the admin dashboard, and Sentry wherever it is on", () => {
-    vi.stubEnv("SUPABASE_URL", "https://ref.supabase.co");
+  it("names Sentry and the database on every page, since the app moves between pages under the first one's policy", () => {
+    vi.stubEnv("SUPABASE_URL", "https://ref.supabase.co/rest/v1");
     vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://key@o1.ingest.sentry.io/42");
-    expect(policyOf(get("/admin"))).toContain("connect-src 'self' https://o1.ingest.sentry.io https://ref.supabase.co;");
-    for (const path of ["/", "/assess", "/assess/report", "/administrator"]) {
-      expect(policyOf(get(path)), path).toContain("connect-src 'self' https://o1.ingest.sentry.io;");
+    for (const path of ["/", "/assess", "/assess/report", "/admin", "/privacy"]) {
+      expect(policyOf(get(path)), path).toContain("connect-src 'self' https://o1.ingest.sentry.io https://ref.supabase.co;");
     }
+  });
+
+  it("names neither when neither is set", () => {
+    expect(policyOf(get("/admin"))).toContain("connect-src 'self';");
   });
 
   it("ignores a setting that is not a web address", () => {

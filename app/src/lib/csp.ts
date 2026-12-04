@@ -44,8 +44,8 @@ export interface PagePolicyOptions {
   https: boolean;
   /**
    * Origins besides this site that the page's own code calls: Sentry's, when
-   * error reports are on, and the database's storage on the admin page, where
-   * an upload goes straight to it.
+   * error reports are on, and the database's, where an upload from the admin
+   * dashboard goes straight to its storage.
    */
   connect: ReadonlyArray<string>;
 }

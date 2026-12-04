@@ -18,6 +18,9 @@ export const E2E_BYPASS_TOKEN = "e2e-bypass-token";
 const PORT = 3100;
 const PARKED_PORT = 3101;
 export const PARKED_URL = `http://localhost:${PARKED_PORT}`;
+// Where the app believes its database is. Nothing listens there: the one call a
+// browser makes to it (a knowledge upload) is answered by the test.
+export const E2E_DATABASE_URL = "http://127.0.0.1:9";
 
 const SERVER_ENV = {
   ACCESS_CODE: E2E_ACCESS_CODE,
@@ -26,7 +29,7 @@ const SERVER_ENV = {
   // placeholders: the test never lets a request reach a provider.
   ANTHROPIC_API_KEY: "e2e-placeholder",
   OPENAI_API_KEY: "e2e-placeholder",
-  SUPABASE_URL: "http://127.0.0.1:9",
+  SUPABASE_URL: E2E_DATABASE_URL,
   SUPABASE_SERVICE_ROLE_KEY: "e2e-placeholder",
   // Set here so a local app/.env.local cannot switch these on.
   TAVILY_API_KEY: "",
