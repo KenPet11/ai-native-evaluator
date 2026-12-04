@@ -57,6 +57,7 @@
   },
   "allowScripts": {
     "esbuild": false,
+    "fsevents": false,
     "tesseract.js": false
   }
 }
