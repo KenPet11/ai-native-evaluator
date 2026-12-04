@@ -46,7 +46,7 @@ Two kinds of venture are judged a little differently:
 2. Six steps, one per dimension. Each shows the definition, the tests with the
    founder's own read (Yes / No / Not sure), a "What runs today" box, an optional
    upload, and chapter 2's questions as prompts.
-3. A review, then the report in about two minutes.
+3. A review, then the report in under a minute.
 
 The report:
 

@@ -7,13 +7,21 @@ The Next.js 16 application.
 You need Node.js 26 or 24 (at least 26.12.1 or 24.22.1) and your own keys.
 
 1. `npm ci`
-2. Copy `.env.example` to `.env.local` and fill in at least `ACCESS_CODE`. Each setting in `.env.example` says what it does and what happens without it.
+2. Copy `.env.example` to `.env.local` and fill in at least `ACCESS_CODE` (any string you choose) and `ANTHROPIC_API_KEY`. Each setting in `.env.example` says what it does and what happens without it.
 3. For the database: create a Supabase project, put its `SUPABASE_URL` and secret key in `.env.local`, and run each file in `supabase/migrations/` in order in its SQL editor.
 4. For the knowledge base: clone the course repo, then `npm run kb:load -- <your clone>/companion`. It loads the Companion's 20 chapters (the embeddings cost well under a cent) and can be run again after the Companion changes.
-5. `npm run dev`, then open http://localhost:3000 and type your access code. http://localhost:3000/api/health lists which settings are present and whether the services answer.
+5. `npm run dev`, then open http://localhost:3000 and type your access code. http://localhost:3000/api/health lists which settings are present and whether the services answer. A report takes under a minute.
 6. Optional: `ADMIN_CODE` and `OPENAI_API_KEY`. Signing in with the admin code opens the admin dashboard (an overview of saved reports, the test runner and the knowledge base). With an OpenAI key, a second model checks each report after it is shown: it answers the tests itself without seeing the report, and checks the report against ten rules. Only administrators see the result.
 
-The dashboard reads whichever database `.env.local` names, so open it only against the database you mean to look at. Each test run costs money (the dashboard shows each run's cost at list prices, a few cents to about ten).
+The dashboard reads whichever database `.env.local` names, so open it only against the database you mean to look at. Each test run is paid: about $0.12 with its quality check, and the dashboard shows each run's cost at list prices.
+
+## Put it online
+
+1. Import the repository in Vercel, with `app` as the root directory.
+2. Add your settings as environment variables. A deployment needs `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and fails without them.
+3. Deploy, then open `/api/health` on your link.
+
+Only the live (production) deployment saves results and usage events, so previews and your own computer never write to its database. On a host other than Vercel, set `RECORD_RUNS_OUTSIDE_PRODUCTION=1` on the live server to save them.
 
 ## Commands
 

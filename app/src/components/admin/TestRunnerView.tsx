@@ -155,7 +155,7 @@ export default function TestRunnerView() {
               return (
                 <li key={key} className="rounded-lg border border-slate-200 p-4">
                   <p className="font-medium text-slate-900">{testCase.name}</p>
-                  {run.status === "running" && <p className="text-sm text-slate-500">Running. This takes one to three minutes.</p>}
+                  {run.status === "running" && <p className="text-sm text-slate-500">Running. This takes about a minute.</p>}
                   {run.status === "failed" && <p className="text-sm text-red-600">{run.message}</p>}
                   {run.status === "done" && (
                     <RunResult result={run.result} testCase={testCase} open={open === key} onToggle={() => setOpen(open === key ? null : key)} />

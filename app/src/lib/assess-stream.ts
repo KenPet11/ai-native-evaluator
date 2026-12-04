@@ -24,7 +24,7 @@ export type AssessStreamEvent =
   | { type: "error"; message: string };
 
 /** How long a full run takes, for the waiting screen. */
-export const TYPICAL_RUN_MINUTES = "1 to 3";
+export const TYPICAL_RUN_TIME = "under a minute";
 
 /** Sent while a stage produces no output, so idle connections are not dropped. */
 export const SSE_KEEP_ALIVE = ": keep-alive\n\n";

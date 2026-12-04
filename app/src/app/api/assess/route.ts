@@ -7,6 +7,7 @@ import { NextRequest, after } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { SSE_KEEP_ALIVE, encodeSseEvent, type AssessStage, type AssessStreamEvent } from "@/lib/assess-stream";
 import { MalformedReplyError, ReplyCutShortError } from "@/lib/claude-call";
+import { formatUsd, runCostUsd } from "@/lib/costs";
 import { getEnv, isRunRecordingEnabled } from "@/lib/env";
 import { runEvaluation, type EvaluationRun } from "@/lib/evaluate";
 import { evaluationRow, saveEvaluation } from "@/lib/evaluation-record";
@@ -15,8 +16,8 @@ import { ModelRefusalError } from "@/lib/models";
 import { assessRequestSchema, parseBody } from "@/lib/schemas";
 import { apiGuard } from "@/lib/security";
 
-// A full run takes one to three minutes. 300 seconds is the most a Vercel
-// Hobby plan allows; a Pro plan allows up to 800.
+// A run usually takes under a minute; retries can make it longer. 300 seconds
+// is the most a Vercel Hobby plan allows; a Pro plan allows up to 800.
 export const maxDuration = 300;
 
 const MESSAGES = {
@@ -125,7 +126,7 @@ export async function POST(request: NextRequest) {
           `[assess] done in ${run.durationMs} ms: tests ${run.usage.tests.inputTokens} in / ${run.usage.tests.outputTokens} out` +
             (run.usage.report ? `, report ${run.usage.report.inputTokens} in / ${run.usage.report.outputTokens} out` : ", report words missing") +
             (run.usage.searchPlan ? `, search plan ${run.usage.searchPlan.inputTokens} in / ${run.usage.searchPlan.outputTokens} out` : "") +
-            `, research ${run.research} (${run.webSearches} searches), ${run.chapterPassages} passages`
+            `, research ${run.research} (${run.webSearches} searches), ${run.chapterPassages} passages, models about ${formatUsd(runCostUsd(run))}`
         );
       } catch (err) {
         if (clientGone) {

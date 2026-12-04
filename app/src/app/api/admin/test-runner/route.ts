@@ -21,7 +21,7 @@ import { parseBody, testRunRequestSchema } from "@/lib/schemas";
 import { apiGuard } from "@/lib/security";
 import { compareToExpected, getTestCase } from "@/lib/test-cases";
 
-// An evaluation (up to about three minutes) and then the quality check.
+// An evaluation (usually under a minute) and then the quality check.
 export const maxDuration = 300;
 
 /** A failure as a short code and the error's class: never a model's or founder's words. */
