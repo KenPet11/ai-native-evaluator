@@ -17,7 +17,7 @@ const BROWSER_DATA: [string, string][] = [
 
 const OUTSIDE_SERVICES: [string, string][] = [
   ["Anthropic (Claude AI models)", "Your answers and the text of uploaded files, to answer each test, plan web searches and write the report. A scanned PDF is sent as the file itself, to read its text."],
-  ["OpenAI", "Your answers, the text of uploaded files and the finished report, for an automated quality check. Also short lookups, made from the wording of the tests your venture did not meet, to find the relevant passages in the course's chapters. These hold none of your words."],
+  ["OpenAI", "Your answers, the text of uploaded files and the finished report, for an automated quality check. It is asked not to store them, though, as with any request to OpenAI, its abuse-monitoring logs can keep them for up to 30 days. Also short lookups, made from the wording of the tests your venture did not meet, to find the relevant passages in the course's chapters. These hold none of your words."],
   ["Tavily (web search)", "Search queries about your venture's market, made from what it does and who it serves, and the names of any competitors you list."],
   ["Vercel (hosting)", "Hosts the site, so everything you send passes through it, along with your IP address. Its logs record requests, timings, counts and errors."],
   ["Supabase (database)", "The records listed in the next section. It also runs the chapter lookups above; the lookups are not saved."],
@@ -151,16 +151,16 @@ export default function PrivacyPage() {
             </Text>
             <Table headings={["Event", "What it records"]} rows={EVENTS} code={0} />
             <Text>
-              <strong>Results.</strong> For each report: the random ID; which tests applied; each test&apos;s verdict (yes, no or unconfirmed) and your own read of it (yes, no or not sure); each dimension&apos;s verdict; how many tests were met, whether the venture is AI native, and how many answers could not be matched to your words; whether the report&apos;s words were cut short; how many web searches and chapter passages were used; the quality check&apos;s pass or fail on each of its rules and how often it agreed with the evaluator; which AI models and instruction versions were used; and how long it took. No quotes, evidence or questions from the report are saved.
+              <strong>Results.</strong> For each report: the random ID; which tests applied; each test&apos;s verdict (yes, no or unconfirmed) and your own read of it (yes, no or not sure); each dimension&apos;s verdict; how many tests were met, whether the venture is AI native, and how many answers could not be matched to your words; whether the report&apos;s words were cut short; how many web searches and chapter passages were used; the quality check&apos;s pass or fail on each of its rules, its own verdict on each test and how often it agreed with the evaluator; which AI models and instruction versions were used; and how long it took. No quotes, evidence or questions from the report are saved.
             </Text>
           </Section>
 
           <Section title="How the quality check works">
             <Text>
-              After your report is written, a separate AI model from OpenAI checks it in the background against a short list of yes/no rules, such as whether every next move is tied to a test the venture fails. It also answers the tests itself from your answers, to see where it agrees with the evaluator. It does not change your report.
+              After your report is written, a separate AI model from OpenAI checks it in the background against ten yes/no rules, such as whether every Yes rests on words of yours that show it running today. It also answers the tests itself from your answers, without seeing the report, to see where it agrees with the evaluator. It does not change your report, and you are not shown its results.
             </Text>
             <Text>
-              Only pass or fail for each rule and the agreement are saved. None of the check&apos;s own words are: its reasoning exists only in memory during the check and is discarded when the check ends.
+              Only pass or fail for each rule, its verdict on each test and the agreement are saved. None of the check&apos;s own words are: its notes on any rule it failed go only to an administrator&apos;s screen, and are kept only in that administrator&apos;s browser.
             </Text>
           </Section>
 

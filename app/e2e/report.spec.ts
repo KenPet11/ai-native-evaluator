@@ -4,7 +4,7 @@
 // search service or database is reached.
 
 import { expect, test, type Page } from "@playwright/test";
-import { E2E_ACCESS_CODE } from "../playwright.config";
+import { E2E_ACCESS_CODE, E2E_ADMIN_CODE } from "../playwright.config";
 import { emptyAnswers, STORAGE_KEY, STEP_KEY, SEEN_WELCOME_KEY, type Answers } from "../src/lib/assessment-data";
 import { encodeSseEvent } from "../src/lib/assess-stream";
 import type { EvaluationReport } from "../src/lib/report";
@@ -48,11 +48,15 @@ function harborDeskReport(answers: Answers): EvaluationReport {
   };
 }
 
-async function signInAtReview(page: Page, answers: Answers) {
+async function signInAtReview(page: Page, answers: Answers, { admin = false } = {}) {
   await page.goto("/");
-  await page.getByPlaceholder("Enter access code").fill(E2E_ACCESS_CODE);
+  await page.getByPlaceholder("Enter access code").fill(admin ? E2E_ADMIN_CODE : E2E_ACCESS_CODE);
   await page.getByRole("button", { name: /Sign in/ }).click();
-  await expect(page).toHaveURL(/\/assess$/);
+  await expect(page).toHaveURL(admin ? /\/admin$/ : /\/assess$/);
+  if (admin) await page.goto("/assess");
+  // Wait until the form has loaded, or its first save of the step would
+  // overwrite the step written here.
+  await expect(page.getByRole("progressbar", { name: "Progress through the form" })).toBeAttached();
   await page.evaluate(
     ({ answers, keys }) => {
       localStorage.setItem(keys.answers, JSON.stringify(answers));
@@ -136,4 +140,71 @@ test("a failed run says so and offers to try again", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "The evaluation did not finish" })).toBeVisible();
   await expect(page.getByText("The evaluation failed. Please try again.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+const EVALUATION_ID = "7b0e6a52-7c6a-4f61-9a39-1f1f2c9b8e11";
+
+/** /api/assess answered with a report whose row was saved, so the quality check follows. */
+async function answerAssessWithSavedRow(page: Page, report: EvaluationReport) {
+  await page.route("**/api/assess", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+      body: encodeSseEvent({ type: "progress", stage: "scoring" }) + encodeSseEvent({ type: "done", report, evaluationId: EVALUATION_ID }),
+    })
+  );
+}
+
+test("the quality check runs in the background, and a founder is not shown it", async ({ page }) => {
+  const answers = harborDesk();
+  const report = harborDeskReport(answers);
+  await answerAssessWithSavedRow(page, report);
+  const judged: unknown[] = [];
+  await page.route("**/api/judge", async (route) => {
+    judged.push(route.request().postDataJSON());
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ saved: true }) });
+  });
+
+  await signInAtReview(page, answers);
+  await page.getByRole("button", { name: "Generate report →" }).click();
+  await expect(page.getByRole("heading", { name: "Harbor Desk", level: 1 })).toBeVisible();
+  await expect.poll(() => judged.length).toBe(1);
+  expect(judged[0]).toEqual({ evaluationId: EVALUATION_ID, answers, report });
+  await expect(page.getByText("Quality check (administrators only)")).toHaveCount(0);
+});
+
+test("an administrator sees the quality check's results, and they are kept with the report", async ({ page }) => {
+  const answers = harborDesk();
+  const report = harborDeskReport(answers);
+  await answerAssessWithSavedRow(page, report);
+  await page.route("**/api/judge", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        saved: true,
+        check: {
+          checks: { Q1: "pass", Q2: "fail" },
+          notes: { Q2: "D1's quote shows a plan, not a running practice." },
+          passed: 9,
+          total: 10,
+          agreement: 0.5,
+          compared: 2,
+          judgeVerdicts: { D1: "yes", D2: "no" },
+          model: "judge-model",
+          durationMs: 41_000,
+        },
+      }),
+    })
+  );
+
+  await signInAtReview(page, answers, { admin: true });
+  await page.getByRole("button", { name: "Generate report →" }).click();
+  const panel = page.getByRole("region", { name: "Quality check" });
+  await expect(panel.getByText("9 of 10 rules passed.")).toBeVisible();
+  await expect(panel.getByText("D1's quote shows a plan, not a running practice.")).toBeVisible();
+  await expect(panel.getByText("evaluator Unconfirmed, check No")).toBeVisible(); // D2
+
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Quality check" }).getByText("9 of 10 rules passed.")).toBeVisible();
 });

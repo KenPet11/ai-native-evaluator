@@ -4,7 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { emptyAnswers } from "./assessment-data";
 import type { EvaluationRun } from "./evaluate";
-import { evaluationRow } from "./evaluation-record";
+import { evaluationRow, qualityColumns, verdictsMatch } from "./evaluation-record";
+import { QUALITY_RULES, type QualityCheck } from "./quality-check";
 import { scoreAnswers } from "./verdict";
 
 const SECRET_WORDS = "Larkspur tenant concierge";
@@ -74,5 +75,41 @@ describe("evaluationRow", () => {
     expect(row.test_verdicts).toMatchObject({ D3: "yes", D1: "unconfirmed", "W1+3": "unconfirmed", P2: "unconfirmed" });
     expect(row.founder_reads).toEqual({ D1: "yes", D2: "not_sure" });
     expect(Object.keys(row.dimension_verdicts)).toEqual(["data", "value", "responsible", "workflow", "people", "strategy"]);
+  });
+});
+
+describe("the quality check's columns", () => {
+  const check: QualityCheck = {
+    checks: { ...Object.fromEntries(QUALITY_RULES.map((r) => [r.id, "pass"])), Q2: "fail" } as QualityCheck["checks"],
+    notes: { Q2: `${SECRET_WORDS} is quoted for a plan.` },
+    passed: 9,
+    total: 10,
+    judgeVerdicts: { D1: "yes", D2: "no", "W1+3": "unconfirmed" },
+    agreement: 0.75,
+    compared: 33,
+    model: "gpt-test",
+    promptVersion: "0123456789abcdef",
+    durationMs: 40_000.4,
+    usage: { answers: { inputTokens: 1, outputTokens: 1 }, rules: { inputTokens: 1, outputTokens: 1 } },
+  };
+  const columns = qualityColumns(check, new Date("2026-12-03T20:00:00Z"));
+
+  it("keep pass or fail, the check's verdicts and the agreement, never its notes", () => {
+    expect(JSON.stringify(columns)).not.toContain("Larkspur");
+    expect(onlyCodes(columns.quality_checks, ["pass", "fail"])).toBe(true);
+    expect(onlyCodes(columns.judge_test_verdicts, ["yes", "no", "unconfirmed"])).toBe(true);
+    expect(columns).toMatchObject({ quality_passed: 9, quality_total: 10, agreement: 0.75, judge_duration_ms: 40_000, judged_at: "2026-12-03T20:00:00.000Z" });
+  });
+});
+
+describe("verdictsMatch", () => {
+  it("is true only for exactly the saved verdicts", () => {
+    const scorecard = run().report.scorecard;
+    const saved = evaluationRow(run(), { id: "x", sessionId: "s", isAdminRun: false }).test_verdicts;
+    expect(verdictsMatch(saved, scorecard)).toBe(true);
+    expect(verdictsMatch({ ...saved, D3: "no" }, scorecard)).toBe(false);
+    const fewer = { ...saved };
+    delete fewer.D3;
+    expect(verdictsMatch(fewer, scorecard)).toBe(false);
   });
 });

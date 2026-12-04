@@ -7,8 +7,10 @@
 //
 // Plain logic over a Storage-shaped object, so it is tested without a browser.
 
-import { GENERATE_REQUEST_KEY, REPORT_KEY, type Answers } from "./assessment-data";
+import { z } from "zod";
+import { GENERATE_REQUEST_KEY, QUALITY_KEY, REPORT_KEY, type Answers } from "./assessment-data";
 import { parseReport, type EvaluationReport } from "./report";
+import { TEST_VERDICTS } from "./verdict";
 
 type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -112,4 +114,40 @@ export function loadSavedReport(local: KeyValueStore): SavedReport | null {
 
 export function clearSavedReport(local: KeyValueStore): void {
   local.removeItem(REPORT_KEY);
+  local.removeItem(QUALITY_KEY);
+}
+
+// ============================================================
+// The quality check's results, for an administrator
+// ============================================================
+
+/** What /api/judge returns to an administrator, kept with the report it checked. */
+export const qualityResultSchema = z.object({
+  checks: z.record(z.string(), z.enum(["pass", "fail"])),
+  notes: z.record(z.string(), z.string()),
+  passed: z.number().int().nonnegative(),
+  total: z.number().int().nonnegative(),
+  agreement: z.number().min(0).max(1).nullable(),
+  compared: z.number().int().nonnegative(),
+  judgeVerdicts: z.record(z.string(), z.enum(TEST_VERDICTS)),
+  model: z.string(),
+  durationMs: z.number().nonnegative(),
+});
+
+export type QualityResult = z.infer<typeof qualityResultSchema>;
+
+export function saveQualityResult(local: KeyValueStore, evaluationId: string, result: QualityResult): void {
+  local.setItem(QUALITY_KEY, JSON.stringify({ evaluationId, result }));
+}
+
+/** The saved results for this report, or null. */
+export function loadQualityResult(local: KeyValueStore, evaluationId: string): QualityResult | null {
+  const raw = local.getItem(QUALITY_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = z.object({ evaluationId: z.string(), result: qualityResultSchema }).safeParse(JSON.parse(raw));
+    return parsed.success && parsed.data.evaluationId === evaluationId ? parsed.data.result : null;
+  } catch {
+    return null;
+  }
 }

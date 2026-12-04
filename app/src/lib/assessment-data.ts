@@ -103,6 +103,8 @@ export const DOCUMENT_NAMES_KEY = `${STORAGE_PREFIX}document-names`;
 export const SEEN_WELCOME_KEY = `${STORAGE_PREFIX}seen-welcome`;
 // The last report, with when it was written (report-session.ts).
 export const REPORT_KEY = `${STORAGE_PREFIX}report`;
+// For an administrator only: the quality check's results on that report.
+export const QUALITY_KEY = `${STORAGE_PREFIX}quality-check`;
 // Set in sessionStorage when the person presses "Generate report", and read
 // once by the report page, so only that button starts a paid run.
 export const GENERATE_REQUEST_KEY = `${STORAGE_PREFIX}generate-request`;
