@@ -29,10 +29,18 @@ export default function ProgressIndicator({
         aria-valuetext={`Step ${currentStep} of ${totalSteps}`}
         className="relative h-1 bg-white/20 rounded-full overflow-hidden"
       >
-        <div
-          className="absolute inset-y-0 left-0 bg-white rounded-full transition-all duration-500 ease-out"
-          style={{ width: `${percent}%` }}
-        />
+        {/* The width is an SVG attribute, not a style: the page policy
+            (src/lib/csp.ts) refuses style attributes in the server's HTML. */}
+        <svg aria-hidden="true" className="absolute inset-0 h-full w-full">
+          <rect
+            x="0"
+            y="0"
+            height="100%"
+            width={`${percent}%`}
+            rx="2"
+            className="fill-white [transition:width_500ms_ease-out]"
+          />
+        </svg>
       </div>
 
       {/* Section labels — desktop only, clickable */}

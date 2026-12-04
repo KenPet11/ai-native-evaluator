@@ -83,9 +83,10 @@ duration. Never the venture's name, the founder's words, quotes, or the report.
 
 ## Build order
 
-0. The first commit: the readiness app's infrastructure, without its history or research.
+0. The first commit: the infrastructure of an earlier app by the teaching team, without its history or research.
 1. The form, with the privacy page.
 2. The database and the knowledge base.
 3. Scoring and the report.
 4. The quality check, the dashboard, and five fictional ventures as test cases.
 5. Real runs on a test project, every screen walked, and the README rewritten.
+6. The README followed from a fresh clone with real keys, a clean install and every test run on Windows, macOS and Linux, and a script policy: every page runs only scripts that carry its own nonce.

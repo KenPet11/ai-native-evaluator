@@ -224,7 +224,7 @@ export function isRunRecordingEnabled(): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Integration readiness (used by /api/health)
+// Which integrations are set up (used by /api/health)
 // ---------------------------------------------------------------------------
 
 export interface IntegrationStatus {

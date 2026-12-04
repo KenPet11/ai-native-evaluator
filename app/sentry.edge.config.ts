@@ -1,4 +1,5 @@
-// Sentry in the edge runtime (the proxy). Loaded by src/instrumentation.ts.
+// Sentry in the edge runtime. Loaded by src/instrumentation.ts, and only when
+// SENTRY_DSN is set.
 // PRIVACY: the same scrubbing as the server; see src/lib/sentry-scrub.ts.
 
 import * as Sentry from "@sentry/nextjs";

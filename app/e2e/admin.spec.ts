@@ -3,8 +3,9 @@
 // The test answers the admin routes itself, from the app's own code run on a
 // fictional case, so no model or database is reached.
 
-import { expect, test, type Page } from "@playwright/test";
-import { E2E_ACCESS_CODE, E2E_ADMIN_CODE } from "../playwright.config";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { E2E_ACCESS_CODE, E2E_ADMIN_CODE, E2E_DATABASE_URL } from "../playwright.config";
 import { summarizeEvaluations, type MetricsRow } from "../src/lib/metrics";
 import { compareToExpected, getTestCase } from "../src/lib/test-cases";
 import { scoreAnswers } from "../src/lib/verdict";
@@ -41,7 +42,20 @@ test("an administrator sees the overview, runs a test case and opens the knowled
     })
   );
   await page.route("**/api/admin/test-runs", (route) => route.fulfill({ json: { database: true, runs: [] } }));
-  await page.route("**/api/admin/knowledge", (route) => route.fulfill({ json: { sources: [] } }));
+  await page.route("**/api/admin/knowledge", (route) =>
+    route.fulfill({ json: route.request().method() === "POST" ? { chunkCount: 1 } : { sources: [] } })
+  );
+  // An upload goes from the browser straight to the database's storage, at an
+  // address the server signs. The test stands in for both.
+  const signedUrl = `${E2E_DATABASE_URL}/storage/v1/object/upload/sign/knowledge-uploads/e2e-note.txt?token=e2e`;
+  await page.route("**/api/admin/knowledge/upload-url", (route) =>
+    route.fulfill({ json: { signedUrl, storagePath: "e2e-note.txt" } })
+  );
+  const stored: string[] = [];
+  await page.route(`${E2E_DATABASE_URL}/**`, async (route) => {
+    stored.push(`${route.request().method()} ${route.request().url()}`);
+    await route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, json: { Key: "e2e-note.txt" } });
+  });
 
   const thin = getTestCase("thin")!;
   const scorecard = scoreAnswers(thin.answers, [
@@ -101,6 +115,19 @@ test("an administrator sees the overview, runs a test case and opens the knowled
   // Knowledge base.
   await page.getByRole("tab", { name: "Knowledge base" }).click();
   await expect(page.getByText("No sources in the knowledge base yet.", { exact: false })).toBeVisible();
+
+  // An upload. The dashboard was reached from the sign-in page without loading
+  // a new document, so it is the sign-in page's policy that must let the
+  // browser reach the storage.
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "e2e-note.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("A made-up note."),
+  });
+  await page.getByPlaceholder(/Source title/).fill("E2E note");
+  await page.getByRole("button", { name: "Upload & Ingest" }).click();
+  await expect(page.getByText('Ingested "E2E note"', { exact: false })).toBeVisible();
+  expect(stored).toEqual([`PUT ${signedUrl}`]);
 });
 
 test("a founder cannot open the dashboard", async ({ page }) => {

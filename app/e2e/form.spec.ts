@@ -4,7 +4,8 @@
 // with a text layer, which the server reads itself.
 
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { E2E_ACCESS_CODE } from "../playwright.config";
 
 const SAMPLE_PDF = path.resolve(__dirname, "..", "src", "lib", "__fixtures__", "sample.pdf");

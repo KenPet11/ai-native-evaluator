@@ -29,7 +29,7 @@ export default function AdminPage() {
       router.replace("/");
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only role check after hydration; this page is prerendered
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only role check after hydration; the server renders this page without the browser's storage
     setIsAdmin(true);
   }, [router]);
 

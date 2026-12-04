@@ -24,7 +24,7 @@ export default function LandingPage() {
         return;
       }
     } catch { /* localStorage disabled — show login form */ }
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only sign-in check after hydration; this page is prerendered
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only sign-in check after hydration; the server renders this page without the browser's storage
     setChecking(false);
   }, [router]);
 
