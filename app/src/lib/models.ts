@@ -7,32 +7,31 @@
 
 import type Anthropic from "@anthropic-ai/sdk";
 
-/** Scores the answers and writes the report. */
+/** Answers the tests and writes the report. */
 export const REPORT_MODEL = "claude-sonnet-5-5";
 
-/**
- * Small, fast jobs: search queries, the sector code, the after-report check,
- * and reading PDFs that have no text layer.
- */
+/** Small, fast jobs: planning the web searches, and reading PDFs that have no text layer. */
 export const FAST_MODEL = "claude-haiku-5-5";
 
 /**
- * Grades reports. A different company's model, so the model that wrote a
- * report never grades it.
+ * The quality check. A different company's model, so the model that wrote a
+ * report never checks it.
  */
 export const JUDGE_MODEL = "gpt-6.2-sol";
 
 /**
  * Turns text into vectors for the knowledge-base search. A change means
- * re-embedding every source: the stored vectors come from this model.
+ * reloading every chapter: the stored vectors come from this model.
  */
 export const EMBEDDING_MODEL = "text-embedding-3-small";
 
 /**
- * How hard the Claude models think. "low" is Anthropic's starting point for
- * writing, classification and extraction: the model thinks briefly, or not at
- * all on simple requests.
+ * How hard the Claude models think. Answering 36 tests against the founder's
+ * words is careful reading, so it gets "medium". Writing the report and the
+ * small jobs get "low", Anthropic's starting point for writing and
+ * extraction: the model thinks briefly, or not at all on simple requests.
  */
+export const TESTS_EFFORT = "medium" as const;
 export const REPORT_EFFORT = "low" as const;
 export const FAST_EFFORT = "low" as const;
 
@@ -40,20 +39,16 @@ export const FAST_EFFORT = "low" as const;
 export const THINKING_HEADROOM_TOKENS = 8_000;
 
 /**
- * max_tokens for each report call: what its reply needed before the model
- * thought by default, plus room for thinking. Shared by /api/assess and the
- * admin test runner, so both run the same calls.
+ * max_tokens for each call: what its reply needs, plus room for thinking.
+ * Shared by /api/assess and the admin test runner, so both run the same calls.
  */
-export const REPORT_MAX_TOKENS = {
-  scoring: 8_000 + THINKING_HEADROOM_TOKENS,
-  sections1to4: 14_000 + THINKING_HEADROOM_TOKENS,
-  sections5to6: 10_000 + THINKING_HEADROOM_TOKENS,
-  /** Section 4 alone is ~3-4k tokens worst case; Section 6 alone ~2k. */
-  continuation: 8_000 + THINKING_HEADROOM_TOKENS,
-  /** One call for a thin answer set. */
-  single: 8_000 + THINKING_HEADROOM_TOKENS,
-  /** One call when the answers look like a test. */
-  singleSuspectedTest: 2_000 + THINKING_HEADROOM_TOKENS,
+export const MAX_TOKENS = {
+  /** 36 answers, each with a quote, a line of evidence and maybe a question. */
+  tests: 12_000 + 2 * THINKING_HEADROOM_TOKENS,
+  /** The summary, six notes and at most three next moves. */
+  report: 4_000 + THINKING_HEADROOM_TOKENS,
+  /** A handful of search queries. */
+  searchPlan: 500 + THINKING_HEADROOM_TOKENS / 4,
 } as const;
 
 /**

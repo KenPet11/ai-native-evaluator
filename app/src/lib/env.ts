@@ -82,9 +82,9 @@ const OPTIONAL_FEATURES: ReadonlyArray<{
 }> = [
   {
     key: "TAVILY_API_KEY",
-    feature: "supplementary web enrichment (Tavily)",
+    feature: "web searches on the venture's market (Tavily)",
     impact:
-      "reports use only the founder's answers and the knowledge base; no web search",
+      "reports are written without market searches",
   },
   {
     key: "UPSTASH_REDIS_REST_URL",

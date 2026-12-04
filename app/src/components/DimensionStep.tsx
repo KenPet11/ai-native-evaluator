@@ -1,6 +1,6 @@
 "use client";
 
-import type { DimensionAnswers, FounderRead } from "@/lib/assessment-data";
+import { LIMITS, type DimensionAnswers, type FounderRead } from "@/lib/assessment-data";
 import { isOpenForVenture, testsFor, type Dimension, type VentureShape } from "@/lib/standard";
 import ChoiceGroup from "./ChoiceGroup";
 import DocumentUpload from "./DocumentUpload";
@@ -111,6 +111,7 @@ export default function DimensionStep({
           <textarea
             id={`runs-today-${dimension.id}`}
             value={runsToday}
+            maxLength={LIMITS.runsToday}
             onChange={(e) => onRunsTodayChange(e.target.value)}
             rows={9}
             className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-[15px] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:bg-white resize-y leading-relaxed transition-colors"

@@ -29,6 +29,7 @@ import {
 } from "@/lib/assessment-data";
 import { getDimension, type DimensionId } from "@/lib/standard";
 import { signOut } from "@/lib/sign-in";
+import { clearSavedReport, loadSavedReport, requestGeneration } from "@/lib/report-session";
 import { emitClientEvent } from "@/lib/client-events";
 
 const TOTAL_STEPS = STEP_CONFIGS.length;
@@ -69,6 +70,8 @@ export default function AssessPage() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [showTransition, setShowTransition] = useState<number | null>(null);
   const [animating, setAnimating] = useState(false);
+  // A report for these answers, or earlier ones, is saved in this browser.
+  const [hasSavedReport, setHasSavedReport] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -103,12 +106,17 @@ export default function AssessPage() {
     emitClientEvent("assessment_started");
     const loaded = loadAnswers();
     replaceData(loaded);
+    // From the report's "Edit answers": straight to the review, with no
+    // "Welcome back" prompt.
+    const fromReport = new URLSearchParams(window.location.search).get("from") === "report";
+    if (fromReport) window.history.replaceState(null, "", "/assess");
     try {
       // Return to the step the person left, behind the "Welcome back" prompt.
-      const savedStep = loadSavedStep(localStorage, TOTAL_STEPS);
+      const savedStep = fromReport ? TOTAL_STEPS : loadSavedStep(localStorage, TOTAL_STEPS);
       if (savedStep) setStep(savedStep);
       setDocumentNames(loadDocumentNames(localStorage));
-      if (hasStarted(loaded)) setShowResume(true);
+      setHasSavedReport(loadSavedReport(localStorage) !== null);
+      if (hasStarted(loaded) && !fromReport) setShowResume(true);
       else if (!localStorage.getItem(SEEN_WELCOME_KEY)) setShowWelcome(true);
     } catch {
       // Storage blocked: start at step 1.
@@ -160,10 +168,13 @@ export default function AssessPage() {
     saveAnswers(empty);
     try {
       clearProgress(localStorage);
+      // The report belongs to the answers just removed.
+      clearSavedReport(localStorage);
     } catch {
       // Storage blocked: nothing to clear.
     }
     setDocumentNames({});
+    setHasSavedReport(false);
     setShowResume(false);
     setStep(1);
     try {
@@ -171,6 +182,17 @@ export default function AssessPage() {
     } catch {
       // Storage blocked: skip the welcome.
     }
+  }
+
+  /** Start a paid run: the report page reads the request once and starts it. */
+  function handleGenerate() {
+    try {
+      requestGeneration(sessionStorage);
+    } catch {
+      // Storage blocked: the report page offers its own Generate button.
+    }
+    emitClientEvent("assessment_completed");
+    router.push("/assess/report");
   }
 
   function handleWelcomeDismiss() {
@@ -373,13 +395,31 @@ export default function AssessPage() {
           >
             ← Back
           </button>
-          {step < TOTAL_STEPS && (
+          {step < TOTAL_STEPS ? (
             <button
               onClick={() => goToStep(step + 1)}
               className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm"
             >
               Next →
             </button>
+          ) : (
+            <div className="flex items-center gap-3 sm:gap-4">
+              {hasSavedReport && (
+                <button
+                  onClick={() => router.push("/assess/report")}
+                  className="px-2 py-2.5 text-sm font-medium text-blue-700 hover:text-blue-900 transition-colors"
+                >
+                  See your last report
+                </button>
+              )}
+              <button
+                onClick={handleGenerate}
+                disabled={!hasStarted(data)}
+                className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-sm"
+              >
+                Generate report →
+              </button>
+            </div>
           )}
         </div>
       </div>

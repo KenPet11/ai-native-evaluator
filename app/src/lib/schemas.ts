@@ -3,6 +3,8 @@
 // early with clear error messages, and provides type inference.
 
 import { z } from "zod";
+import { LIMITS, type Answers } from "./assessment-data";
+import { DIMENSION_IDS, allTests, type DimensionId } from "./standard";
 
 // ============================================================
 // API ROUTE SCHEMAS
@@ -50,6 +52,46 @@ export const eventSchema = z.object({
 export const eventsRequestSchema = z.object({
   events: z.array(eventSchema).min(1).max(20),
 });
+
+// POST /api/assess — the founder's answers (assessment-data.ts), within the
+// form's limits. Unknown fields and unknown test ids are refused.
+const KNOWN_TEST_IDS = new Set(allTests().map((t) => t.id));
+
+const dimensionAnswersSchema = z
+  .object({
+    reads: z
+      .record(z.string(), z.enum(["yes", "no", "not_sure"]))
+      .refine((reads) => Object.keys(reads).every((id) => KNOWN_TEST_IDS.has(id)), "Unknown test id."),
+    runsToday: z.string().max(LIMITS.runsToday),
+    documentText: z.string().max(LIMITS.documentText),
+  })
+  .strict();
+
+export const answersSchema = z
+  .object({
+    venture: z
+      .object({
+        name: z.string().max(LIMITS.name).refine((name) => name.trim().length > 0, "The venture needs a name."),
+        oneLine: z.string().max(LIMITS.line),
+        serves: z.string().max(LIMITS.line),
+        stage: z.enum(["", "idea", "building", "selling"]),
+        teamSize: z.enum(["", "1", "2-5", "6-20", "21+"]),
+        builtWithAgents: z.enum(["", "yes", "no"]),
+        competitors: z.string().max(LIMITS.competitors),
+      })
+      .strict(),
+    dimensions: z
+      .object(
+        Object.fromEntries(DIMENSION_IDS.map((id) => [id, dimensionAnswersSchema])) as Record<
+          DimensionId,
+          typeof dimensionAnswersSchema
+        >
+      )
+      .strict(),
+  })
+  .strict() satisfies z.ZodType<Answers>;
+
+export const assessRequestSchema = z.object({ answers: answersSchema }).strict();
 
 // POST /api/parse-document handles FormData, not JSON, so no Zod schema here —
 // validation happens in the route handler (file type, size).
