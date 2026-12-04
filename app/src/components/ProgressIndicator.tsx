@@ -22,7 +22,7 @@ export default function ProgressIndicator({
       {/* Progress bar: the only progress shown on smaller screens */}
       <div
         role="progressbar"
-        aria-label="Assessment progress"
+        aria-label="Progress through the form"
         aria-valuemin={1}
         aria-valuemax={totalSteps}
         aria-valuenow={currentStep}

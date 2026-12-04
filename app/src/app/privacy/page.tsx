@@ -7,34 +7,33 @@ import Link from "next/link";
 // lib/privacy-claims.test.ts catches new storage keys and event types.
 
 const BROWSER_DATA: [string, string][] = [
-  ["Your answers, including text taken from uploaded files", "ai-readiness-assessment"],
-  ["The names of files you uploaded (never sent anywhere)", "ai-readiness-document-names"],
-  ["Your report, a rating of how realistic your answers looked, and (administrators only) quality check results", "other entries starting ai-readiness-"],
-  ["A random ID, when it was made, how you moved through the form, and the step you were on", "other entries starting ai-readiness-"],
+  ["Your answers, including text taken from uploaded files", "ai-native-evaluator-answers"],
+  ["The names of files you uploaded (never sent anywhere)", "ai-native-evaluator-document-names"],
+  ["Your report and, for administrators only, the quality check's results", "other entries starting ai-native-evaluator-"],
+  ["A random ID, the step you were on, and that you have seen the welcome screen", "other entries starting ai-native-evaluator-"],
   ["Your sign-in: the access code in plain text, your role, and that you are signed in", "accessCode, userRole, authenticated"],
-  ["That you have seen the welcome screen", "seen-welcome"],
 ];
 
 const OUTSIDE_SERVICES: [string, string][] = [
-  ["Anthropic (Claude AI models)", "Your answers and the text of uploaded files, to score them, plan web searches, and write and check the report. A scanned PDF is sent as the file itself."],
-  ["OpenAI", "Your answers, the text of uploaded files and the finished report, for an automated quality check. Also short lookups, one with your organization's name, sector and scope, to find relevant research in the tool's library."],
-  ["Tavily (web search)", "Search queries that include your organization's name, sector and location, and others that AI writes from your answers."],
+  ["Anthropic (Claude AI models)", "Your answers and the text of uploaded files, to answer each test, plan web searches and write the report. A scanned PDF is sent as the file itself, to read its text."],
+  ["OpenAI", "Your answers, the text of uploaded files and the finished report, for an automated quality check. Also short lookups, some with your venture's description, to find the relevant passages in the course's chapters."],
+  ["Tavily (web search)", "Search queries about your venture's market, made from what it does and who it serves, and the names of any competitors you list."],
   ["Vercel (hosting)", "Hosts the site, so everything you send passes through it, along with your IP address. Its logs record requests, timings, counts and errors."],
-  ["Supabase (database)", "The records listed in the next section. It also runs the library lookups above, one of which includes your organization's name; that lookup is not saved."],
-  ["Upstash (request limits)", "Your IP address and the random ID, to stop anyone running up costs with repeated requests."],
+  ["Supabase (database)", "The records listed in the next section. It also runs the chapter lookups above; the lookups are not saved."],
+  ["Upstash (request limits, when the site's owner has set it up)", "Your IP address and the random ID, to stop anyone running up costs with repeated requests."],
   ["Sentry (error reports, when the site's owner has set it up)", "When something breaks: the kind of error, where in the code, the page address, your browser type and the first 120 characters of the error message. Request bodies, cookies and the access code are removed before sending. For one page load in ten, also how long it took."],
 ];
 
 const EVENTS: [string, string][] = [
-  ["assessment_started", "You opened the assessment"],
+  ["assessment_started", "You opened the form"],
   ["assessment_step_reached", "Which step you viewed"],
-  ["assessment_completed", "You finished the form. When the report is written, the server adds a second record: outcome, duration, AI usage counts, how much research was used, and how you filled in the form"],
+  ["assessment_completed", "You asked for the report. When it is written, the server adds a second record: outcome, duration and AI usage counts"],
   ["assessment_error", "Writing the report failed or was stopped: when, how long, and the first 120 characters of any error message"],
   ["report_started", "Report writing began"],
   ["report_completed", "Duration, report length, and whether it was cut short"],
   ["report_error", "Duration and the first 120 characters of the error message"],
   ["judge_triggered", "The quality check started"],
-  ["judge_completed", "The quality check finished: duration, scores and how many problems it labelled"],
+  ["judge_completed", "The quality check finished: duration, how many rules passed, and how often it agreed with the evaluator"],
   ["judge_error", "The quality check failed: duration and the first 120 characters of the error message"],
 ];
 
@@ -93,7 +92,7 @@ export default function PrivacyPage() {
             href="/"
             className="text-base font-bold text-white tracking-tight hover:text-blue-100 transition-colors"
           >
-            AI Readiness Diagnostic
+            AI native evaluator
           </Link>
           <Link
             href="/"
@@ -118,7 +117,7 @@ export default function PrivacyPage() {
           <section className="mb-10">
             <div className="px-5 py-4 bg-blue-50 border border-blue-100 rounded-xl">
               <p className="text-sm text-blue-800 leading-relaxed font-medium">
-                Your answers and report are saved in your browser. To write and check the report, our server and outside AI and search services process them. We keep records about each run, such as what happened, how long it took and quality scores.
+                Your answers and report are saved in your browser. To write and check the report, our server and outside AI and search services process them. We keep records about each run, such as each test&apos;s verdict, how long it took and the quality check&apos;s results, but never your words.
               </p>
             </div>
           </section>
@@ -133,7 +132,7 @@ export default function PrivacyPage() {
               Starting a new assessment removes your previous answers and report. <strong>Save &amp; sign out</strong> removes your sign-in, the access code included, and leaves your answers and report in this browser.
             </Text>
             <Text>
-              <strong>To remove everything,</strong> delete this website&apos;s data in your browser settings (often called cookies and site data). Or open developer tools, go to Application (Storage in Firefox) &gt; Local Storage, and delete every entry for this site, including <Key>accessCode</Key>, <Key>userRole</Key>, <Key>authenticated</Key> and <Key>seen-welcome</Key>, not only those starting <Key>ai-readiness-</Key>. On a shared computer, do this when you finish.
+              <strong>To remove everything,</strong> delete this website&apos;s data in your browser settings (often called cookies and site data). Or open developer tools, go to Application (Storage in Firefox) &gt; Local Storage, and delete every entry for this site: those starting <Key>ai-native-evaluator-</Key>, and <Key>accessCode</Key>, <Key>userRole</Key> and <Key>authenticated</Key>. On a shared computer, do this when you finish.
             </Text>
           </Section>
 
@@ -144,30 +143,23 @@ export default function PrivacyPage() {
 
           <Section title="What we save in our database">
             <Text>
-              The database does not keep a copy of your answers, uploaded files or report, and does not store your IP address. There are no user accounts and no email sign-up.
+              The database does not keep a copy of your answers, your venture&apos;s name or description, uploaded files or the report, and does not store your IP address. There are no user accounts and no email sign-up.
             </Text>
             <Text>
               <strong>Usage events.</strong> Each carries the random ID from your browser, the time, your country and your browser family (for example, Chrome).
             </Text>
             <Table headings={["Event", "What it records"]} rows={EVENTS} code={0} />
             <Text>
-              <strong>How you filled in the form.</strong> Time on each step, counts of edits and pastes, the length of each field, and how often you went back or switched windows.
-            </Text>
-            <Text>
-              <strong>Quality results.</strong> For each checked report: the random ID, scores and pass/fail checks, labels for what went wrong (described below), counts worked out from the report before it is discarded (such as its word count and number of recommendations), which AI models and instruction versions were used, whether the answers looked realistic, automatic flags for placeholder text,.
+              <strong>Results.</strong> For each report: the random ID; which tests applied; each test&apos;s verdict (yes, no or unconfirmed) and your own read of it (yes, no or not sure); each dimension&apos;s verdict; the quality check&apos;s pass or fail on each of its rules and how often it agreed with the evaluator; which AI models and instruction versions were used; and how long it took. No quotes, evidence or questions from the report are saved.
             </Text>
           </Section>
 
-          {/* How the quality evaluator works */}
-          <Section title="How the quality evaluator works">
+          <Section title="How the quality check works">
             <Text>
-              After your report is generated, an automated quality evaluator (a separate AI model, from OpenAI) reads it alongside your answers to assess how well the tool performed. This happens in the background and does not change your report.
+              After your report is written, a separate AI model from OpenAI checks it in the background against a short list of yes/no rules, such as whether every next move is tied to a test the venture fails. It also answers the tests itself from your answers, to see where it agrees with the evaluator. It does not change your report.
             </Text>
             <Text>
-              The evaluator produces structured numeric scores and pass/fail checks — these are stored server-side for quality monitoring. The evaluator&apos;s written reasoning (which may reference report content) is <strong>never persisted server-side</strong>. It exists only in memory during the evaluation call and is discarded immediately after scores are extracted.
-            </Text>
-            <Text>
-              The evaluator also labels what went wrong, choosing only from a fixed list of labels (for example &ldquo;over length&rdquo;) and report section numbers. These labels are saved; none of the evaluator&apos;s own words are. When the same label keeps coming up, a note written by the tool&apos;s maker (not by an AI) can be added to the tool&apos;s instructions for later reports.
+              Only pass or fail for each rule and the agreement are saved. None of the check&apos;s own words are: its reasoning exists only in memory during the check and is discarded when the check ends.
             </Text>
           </Section>
 
@@ -179,7 +171,7 @@ export default function PrivacyPage() {
 
           <Section title="Cookies">
             <Text>
-              Visitors get no cookies from this tool, and it uses no advertising or analytics cookies. Signing in uses the browser storage described above. The one cookie, <Key>nyw_maintenance_bypass</Key>, is set only when the site owner unlocks the site while it is closed for maintenance, and lasts 30 days.
+              Visitors get no cookies from this tool, and it uses no advertising or analytics cookies. Signing in uses the browser storage described above. The one cookie, <Key>evaluator_maintenance_bypass</Key>, is set only when the site owner unlocks the site while it is closed for maintenance, and lasts 30 days.
             </Text>
           </Section>
 

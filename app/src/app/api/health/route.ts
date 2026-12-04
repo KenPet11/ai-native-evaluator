@@ -1,4 +1,4 @@
-// GET /api/health — readiness check for post-deploy sanity.
+// GET /api/health — a check, after each deploy, that the services are set up.
 //
 // Returns a boolean map of configured integrations so a missing key shows
 // up immediately rather than silently disabling a feature in production

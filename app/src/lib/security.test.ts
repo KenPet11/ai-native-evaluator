@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const req = (headers: Record<string, string>, method = "POST") =>
-  new Request("https://readiness.test/api/assess", { method, headers });
+  new Request("https://evaluator.test/api/assess", { method, headers });
 
 // getEnv() caches the parsed environment, so each test loads a fresh module.
 async function load() {
@@ -37,11 +37,11 @@ describe("validateAccessCode", () => {
 
 describe("apiGuard", () => {
   const signedIn = (code: string) =>
-    req({ host: "readiness.test", origin: "https://readiness.test", "x-access-code": code });
+    req({ host: "evaluator.test", origin: "https://evaluator.test", "x-access-code": code });
 
   it("answers 401 to a missing or no-longer-accepted code, so the browser asks to sign in again", async () => {
     const { apiGuard } = await load();
-    for (const request of [signedIn("an-old-code"), req({ host: "readiness.test", origin: "https://readiness.test" })]) {
+    for (const request of [signedIn("an-old-code"), req({ host: "evaluator.test", origin: "https://evaluator.test" })]) {
       const guard = await apiGuard(request, { rateLimitTier: "parseDocument", requireAuth: true });
       expect(guard.allowed).toBe(false);
       if (!guard.allowed) expect(guard.response.status).toBe(401);
@@ -74,12 +74,12 @@ describe("validateOrigin", () => {
 
   it("allows a POST from the site itself", async () => {
     const { validateOrigin } = await load();
-    expect(validateOrigin(req({ host: "readiness.test", origin: "https://readiness.test" }))).toBeNull();
+    expect(validateOrigin(req({ host: "evaluator.test", origin: "https://evaluator.test" }))).toBeNull();
   });
 
   it("blocks a POST from another site or with no origin at all", async () => {
     const { validateOrigin } = await load();
-    expect(validateOrigin(req({ host: "readiness.test", origin: "https://evil.example" }))?.status).toBe(403);
-    expect(validateOrigin(req({ host: "readiness.test" }))?.status).toBe(403);
+    expect(validateOrigin(req({ host: "evaluator.test", origin: "https://evil.example" }))?.status).toBe(403);
+    expect(validateOrigin(req({ host: "evaluator.test" }))?.status).toBe(403);
   });
 });

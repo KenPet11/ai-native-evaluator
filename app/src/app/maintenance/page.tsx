@@ -8,8 +8,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Back soon — AI Readiness Diagnostic",
-  description: "The AI Readiness Diagnostic is temporarily offline for improvements.",
+  title: "Back soon — AI native evaluator",
+  description: "The AI native evaluator is offline for a short while.",
   robots: { index: false, follow: false },
 };
 

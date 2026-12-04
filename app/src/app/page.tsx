@@ -13,9 +13,8 @@ export default function LandingPage() {
   const router = useRouter();
 
   useEffect(() => {
-    // Generate the anonymous session UUID on first landing-page visit so
-    // session_age_ms (used as a Layer 1 engagement signal) actually reflects
-    // time-from-first-page-view, not time-from-assess-page-mount.
+    // Make the anonymous session ID on the first visit, so a run's events
+    // share one ID from the start.
     getOrCreateSessionId();
     try {
       const authed = localStorage.getItem("authenticated");
@@ -87,11 +86,11 @@ export default function LandingPage() {
         </div>
 
         <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-3 tracking-tight">
-          AI Readiness Diagnostic
+          AI native evaluator
         </h1>
 
         <p className="text-base sm:text-lg text-slate-600 mb-3 leading-relaxed">
-          See where your organization really stands on AI — and what to do about it.
+          Test your venture against the six dimensions of AI strategy, and see what to build next.
         </p>
 
         <p className="text-sm text-slate-500 mb-4 leading-relaxed">
@@ -103,13 +102,13 @@ export default function LandingPage() {
 
         <div className="flex flex-wrap justify-center gap-2 mb-10">
           <span className="text-xs font-medium text-blue-700 bg-blue-50 px-3 py-1 rounded-full">
-            Readiness scorecard
+            Six dimensions
           </span>
           <span className="text-xs font-medium text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
-            Gap analysis
+            36 yes/no tests
           </span>
           <span className="text-xs font-medium text-violet-700 bg-violet-50 px-3 py-1 rounded-full">
-            Prioritized recommendations
+            Next moves
           </span>
         </div>
 
@@ -135,7 +134,7 @@ export default function LandingPage() {
             disabled={loading || !code}
             className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-blue-200 hover:shadow-lg hover:shadow-blue-300"
           >
-            {loading ? "Verifying..." : "Begin Assessment →"}
+            {loading ? "Verifying..." : "Sign in →"}
           </button>
         </form>
 
