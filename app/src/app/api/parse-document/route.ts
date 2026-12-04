@@ -5,6 +5,7 @@ import { extractOfficeText } from "@/lib/office-text";
 import { extractPdfText, PDF_UNREADABLE_MESSAGES, PdfUnreadableError } from "@/lib/pdf-text";
 import { readPdfWithClaude } from "@/lib/pdf-ocr";
 import { ModelRefusalError } from "@/lib/models";
+import { LIMITS } from "@/lib/assessment-data";
 
 export async function POST(request: NextRequest) {
   try {
@@ -142,7 +143,7 @@ export async function POST(request: NextRequest) {
 
     // Report extraction stats so the UI can show the user what was captured.
     // The UI should show the full text and let the user edit/trim for relevance.
-    // Only truncate at the hard schema boundary (10,000 chars) with a warning.
+    // Cut only at the limit /api/assess accepts (LIMITS.documentText), and say so.
     const totalChars = extractedText.length;
     const totalWords = extractedText.split(/\s+/).length;
     let truncated = ocrTruncated;
@@ -151,10 +152,11 @@ export async function POST(request: NextRequest) {
         "\n\n[Document truncated: only the first part of this scanned PDF could be read. Consider pasting only the most relevant sections.]";
     }
 
-    if (extractedText.length > 100_000) {
-      extractedText = extractedText.slice(0, 99_800) +
-        "\n\n[Document truncated at 100,000 character limit. The full document was " +
-        totalWords + " words. Consider pasting only the most relevant sections.]";
+    if (extractedText.length > LIMITS.documentText) {
+      const note =
+        `\n\n[Document truncated at the ${LIMITS.documentText.toLocaleString("en-US")} character limit. ` +
+        `The full document was ${totalWords} words. Consider pasting only the most relevant sections.]`;
+      extractedText = extractedText.slice(0, LIMITS.documentText - note.length) + note;
       truncated = true;
     }
 

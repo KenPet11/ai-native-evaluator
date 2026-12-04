@@ -25,8 +25,8 @@ From this folder:
 ## Layout
 
 - `src/app/`: pages and API routes
-- `src/lib/`: security, request limits, settings, knowledge retrieval, schemas
-- `src/components/`: the form's building blocks
+- `src/lib/`: the standard and its verdict rules, the evaluation (`evaluate.ts`: the model calls, searches and knowledge retrieval), the report, security, request limits, settings and schemas
+- `src/components/`: the form's and the report's building blocks
 - `supabase/migrations/`: database schema (run in order on your own Supabase project). The results tables accept only short codes, never words.
 - `scripts/`: loading the knowledge base, backups, and running against a test project
-- `e2e/`: the browser test
+- `e2e/`: the browser tests

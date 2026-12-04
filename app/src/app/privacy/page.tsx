@@ -11,12 +11,13 @@ const BROWSER_DATA: [string, string][] = [
   ["The names of files you uploaded (never sent anywhere)", "ai-native-evaluator-document-names"],
   ["Your report and, for administrators only, the quality check's results", "other entries starting ai-native-evaluator-"],
   ["A random ID, the step you were on, and that you have seen the welcome screen", "other entries starting ai-native-evaluator-"],
+  ["That you pressed Generate report, until the report page reads it (session storage, which the browser clears when the tab closes)", "ai-native-evaluator-generate-request"],
   ["Your sign-in: the access code in plain text, your role, and that you are signed in", "accessCode, userRole, authenticated"],
 ];
 
 const OUTSIDE_SERVICES: [string, string][] = [
   ["Anthropic (Claude AI models)", "Your answers and the text of uploaded files, to answer each test, plan web searches and write the report. A scanned PDF is sent as the file itself, to read its text."],
-  ["OpenAI", "Your answers, the text of uploaded files and the finished report, for an automated quality check. Also short lookups, some with your venture's description, to find the relevant passages in the course's chapters."],
+  ["OpenAI", "Your answers, the text of uploaded files and the finished report, for an automated quality check. Also short lookups, made from the wording of the tests your venture did not meet, to find the relevant passages in the course's chapters. These hold none of your words."],
   ["Tavily (web search)", "Search queries about your venture's market, made from what it does and who it serves, and the names of any competitors you list."],
   ["Vercel (hosting)", "Hosts the site, so everything you send passes through it, along with your IP address. Its logs record requests, timings, counts and errors."],
   ["Supabase (database)", "The records listed in the next section. It also runs the chapter lookups above; the lookups are not saved."],
@@ -30,7 +31,7 @@ const EVENTS: [string, string][] = [
   ["assessment_completed", "You asked for the report. When it is written, the server adds a second record: outcome, duration and AI usage counts"],
   ["assessment_error", "Writing the report failed or was stopped: when, how long, and the first 120 characters of any error message"],
   ["report_started", "Report writing began"],
-  ["report_completed", "Duration, report length, and whether it was cut short"],
+  ["report_completed", "Duration, and whether the report's words were cut short"],
   ["report_error", "Duration and the first 120 characters of the error message"],
   ["judge_triggered", "The quality check started"],
   ["judge_completed", "The quality check finished: duration, how many rules passed, and how often it agreed with the evaluator"],
@@ -123,7 +124,7 @@ export default function PrivacyPage() {
           </section>
 
           <Section title="Saved in your browser">
-            <Text>The tool saves these in your browser&apos;s local storage, for this website only.</Text>
+            <Text>The tool saves these in your browser&apos;s local storage, for this website only, except the one marked session storage.</Text>
             <Table headings={["What", "Stored as"]} rows={BROWSER_DATA} code={1} />
             <Text>
               An uploaded file goes to our server to have its text read. We do not save the file.
@@ -150,7 +151,7 @@ export default function PrivacyPage() {
             </Text>
             <Table headings={["Event", "What it records"]} rows={EVENTS} code={0} />
             <Text>
-              <strong>Results.</strong> For each report: the random ID; which tests applied; each test&apos;s verdict (yes, no or unconfirmed) and your own read of it (yes, no or not sure); each dimension&apos;s verdict; the quality check&apos;s pass or fail on each of its rules and how often it agreed with the evaluator; which AI models and instruction versions were used; and how long it took. No quotes, evidence or questions from the report are saved.
+              <strong>Results.</strong> For each report: the random ID; which tests applied; each test&apos;s verdict (yes, no or unconfirmed) and your own read of it (yes, no or not sure); each dimension&apos;s verdict; how many tests were met, whether the venture is AI native, and how many answers could not be matched to your words; whether the report&apos;s words were cut short; how many web searches and chapter passages were used; the quality check&apos;s pass or fail on each of its rules and how often it agreed with the evaluator; which AI models and instruction versions were used; and how long it took. No quotes, evidence or questions from the report are saved.
             </Text>
           </Section>
 

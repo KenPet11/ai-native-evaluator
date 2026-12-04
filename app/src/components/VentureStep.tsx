@@ -1,6 +1,6 @@
 "use client";
 
-import type { VentureProfile } from "@/lib/assessment-data";
+import { LIMITS, type VentureProfile } from "@/lib/assessment-data";
 import ChoiceGroup from "./ChoiceGroup";
 
 interface VentureStepProps {
@@ -24,6 +24,7 @@ export default function VentureStep({ data, onChange }: VentureStepProps) {
           id="venture-name"
           type="text"
           value={data.name}
+          maxLength={LIMITS.name}
           onChange={(e) => set("name", e.target.value)}
           placeholder="e.g. Claimwise"
           className={inputClass}
@@ -38,6 +39,7 @@ export default function VentureStep({ data, onChange }: VentureStepProps) {
           id="venture-one-line"
           type="text"
           value={data.oneLine}
+          maxLength={LIMITS.line}
           onChange={(e) => set("oneLine", e.target.value)}
           placeholder="e.g. Agents that file and chase insurance claims for small clinics"
           className={inputClass}
@@ -52,6 +54,7 @@ export default function VentureStep({ data, onChange }: VentureStepProps) {
           id="venture-serves"
           type="text"
           value={data.serves}
+          maxLength={LIMITS.line}
           onChange={(e) => set("serves", e.target.value)}
           placeholder="e.g. Independent physical therapy clinics in the U.S."
           className={inputClass}
@@ -102,6 +105,7 @@ export default function VentureStep({ data, onChange }: VentureStepProps) {
           id="venture-competitors"
           type="text"
           value={data.competitors}
+          maxLength={LIMITS.competitors}
           onChange={(e) => set("competitors", e.target.value)}
           placeholder="e.g. Waystar, a clinic's own billing staff"
           className={inputClass}

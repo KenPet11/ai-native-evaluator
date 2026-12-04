@@ -101,6 +101,24 @@ export const STEP_KEY = `${STORAGE_PREFIX}step`;
 export const DOCUMENT_NAMES_KEY = `${STORAGE_PREFIX}document-names`;
 // The welcome screen was seen.
 export const SEEN_WELCOME_KEY = `${STORAGE_PREFIX}seen-welcome`;
+// The last report, with when it was written (report-session.ts).
+export const REPORT_KEY = `${STORAGE_PREFIX}report`;
+// Set in sessionStorage when the person presses "Generate report", and read
+// once by the report page, so only that button starts a paid run.
+export const GENERATE_REQUEST_KEY = `${STORAGE_PREFIX}generate-request`;
+
+/**
+ * The longest text each field may hold. The form stops typing at these, and
+ * /api/assess refuses anything longer. An uploaded file's text is cut to
+ * DOCUMENT_TEXT_MAX when it is read.
+ */
+export const LIMITS = {
+  name: 200,
+  line: 500,
+  competitors: 500,
+  runsToday: 20_000,
+  documentText: 100_000,
+} as const;
 
 type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
