@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import QualityPanel, { type QualityState } from "@/components/report/QualityPanel";
 import ReportView from "@/components/report/ReportView";
-import { ASSESS_STAGES, TYPICAL_RUN_MINUTES, parseSseChunk, type AssessStage } from "@/lib/assess-stream";
+import { ASSESS_STAGES, TYPICAL_RUN_TIME, parseSseChunk, type AssessStage } from "@/lib/assess-stream";
 import { clearProgress, emptyAnswers, getOrCreateSessionId, loadAnswers, saveAnswers, type Answers } from "@/lib/assessment-data";
 import { emitClientEvent } from "@/lib/client-events";
 import { parseReport, reportToMarkdown, type EvaluationReport } from "@/lib/report";
@@ -315,8 +315,7 @@ export default function ReportPage() {
       <>
         <h1 className="text-xl font-bold text-slate-900">No report yet</h1>
         <p className="text-sm text-slate-600">
-          There is no report for {ventureName || "your venture"} in this browser. Writing one takes {TYPICAL_RUN_MINUTES}{" "}
-          minutes.
+          There is no report for {ventureName || "your venture"} in this browser. Writing one takes {TYPICAL_RUN_TIME}.
         </p>
         <div className="flex justify-center gap-3 pt-2">
           <button onClick={startRun} className={primary}>
@@ -336,7 +335,7 @@ export default function ReportPage() {
       <>
         <div className="space-y-2">
           <h1 className="text-xl font-bold text-slate-900">Evaluating {ventureName}</h1>
-          <p className="text-sm text-slate-500">This usually takes {TYPICAL_RUN_MINUTES} minutes. Keep this tab open.</p>
+          <p className="text-sm text-slate-500">This usually takes {TYPICAL_RUN_TIME}. Keep this tab open.</p>
         </div>
         <ol className="space-y-4 pt-4 text-left" aria-live="polite">
           {ASSESS_STAGES.map((s, i) => (

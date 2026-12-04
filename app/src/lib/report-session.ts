@@ -1,6 +1,6 @@
 // What the report page does when it opens, and how the report is kept.
 //
-// Writing a report is a paid run of about two minutes. It starts only when the
+// Writing a report is a paid run of under a minute. It starts only when the
 // person asks: "Generate report" on the review step, or a button on the report
 // page. Opening, reloading or coming back to the page shows the report saved
 // in this browser.
