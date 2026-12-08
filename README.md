@@ -4,6 +4,12 @@ A web app for the course Building AI Ventures. A founder answers questions about
 
 It is the course's example app. You run it with your own accounts and keys; nothing runs on anyone else's.
 
+## See it first
+
+[![The finished report for Harbor Desk, a fictional venture: a short summary and a scorecard of the six dimensions](docs/demo-poster.png)](docs/demo.mp4)
+
+The demo, [docs/demo.mp4](docs/demo.mp4) (4 minutes 37 seconds, no sound), walks one evaluation of Harbor Desk, a fictional venture, from the sign-in to the finished report. The 28 seconds the report took to write are cut.
+
 ## What a run costs and how long it takes
 
 Measured on a test project in December 2026 with fictional ventures, at list prices:

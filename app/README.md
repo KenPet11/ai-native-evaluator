@@ -23,6 +23,9 @@ The dashboard reads whichever database `.env.local` names, so open it only again
 1. Import the repository in Vercel, with `app` as the root directory.
 2. Add your settings as environment variables. A deployment needs `ACCESS_CODE`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, and fails without them.
 3. Deploy, then open `/api/health` on your link.
+4. To keep a deployment closed while you work on it, park it: set `MAINTENANCE_MODE=1` and a `MAINTENANCE_BYPASS_TOKEN` of 16 characters or more, and deploy again. Every page then shows a short notice and every API call answers 503, so nothing spends money; only `/api/health` still answers, and it reports whether parking is on. To get in yourself, open any page with `?bypass=<your token>` once; the browser keeps you in for 30 days.
+
+Vercel adds its preview toolbar to previews for members of your team. The page policy refuses the toolbar, so the browser console lists refused frames and styles from `vercel.live` on a preview. The app is not affected, and visitors who are not on your team never get the toolbar. Tested on a Vercel preview in December 2026.
 
 Only the live (production) deployment saves results and usage events, so previews never write to its database, and neither does your own computer unless you set `RECORD_RUNS_OUTSIDE_PRODUCTION=1` there. On a host other than Vercel, set it on the live server to save them.
 
