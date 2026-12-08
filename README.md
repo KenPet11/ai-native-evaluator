@@ -6,9 +6,9 @@ It is the course's example app. You run it with your own accounts and keys; noth
 
 ## See it first
 
-[![The finished report for Harbor Desk, a fictional venture: a short summary and a scorecard of the six dimensions](docs/demo-poster.png)](docs/demo.mp4)
+https://github.com/user-attachments/assets/a35531ae-df23-4fa0-a69c-9c2d27bb8bed
 
-The demo, [docs/demo.mp4](docs/demo.mp4) (4 minutes 37 seconds, no sound), walks one evaluation of Harbor Desk, a fictional venture, from the sign-in to the finished report. The 28 seconds the report took to write are cut.
+The demo (4 minutes 37 seconds, no sound) walks one evaluation of Harbor Desk, a fictional venture, from the sign-in to the finished report. The 28 seconds the report took to write are cut. A sharper copy to download is [docs/demo.mp4](docs/demo.mp4).
 
 ## What a run costs and how long it takes
 
