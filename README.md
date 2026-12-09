@@ -45,3 +45,7 @@ A founder's answers and report stay in their own browser. The server sends them 
 - `app/README.md`: how to run it, the commands and the layout.
 - `docs/design.md`: the standard, the pipeline and what is saved.
 - Signing in with the admin code opens a dashboard: an overview of saved reports, a test runner with five fictional ventures and the verdicts each should get, and the knowledge base.
+
+## License
+
+MIT: anyone may use, change and share the code, as long as the license notice stays with it. See [LICENSE](LICENSE).
